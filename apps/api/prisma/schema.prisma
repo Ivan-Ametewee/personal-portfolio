@@ -22,6 +22,7 @@ model Profile {
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   experiences Experience[]
+  education   Education[]
 
   @@map("profiles")
 }
@@ -206,4 +207,25 @@ model Experience {
   @@index([profileId, published, displayOrder])
   @@index([startDate])
   @@map("experiences")
+}
+
+model Education {
+  id             String    @id @default(uuid()) @db.Uuid
+  profileId      String    @map("profile_id") @db.Uuid
+  institution    String    @db.VarChar(180)
+  qualification  String    @db.VarChar(180)
+  specialization String?   @db.VarChar(180)
+  description    String?   @db.Text
+  startDate      DateTime? @map("start_date") @db.Date
+  endDate        DateTime? @map("end_date") @db.Date
+  grade          String?   @db.VarChar(120)
+  displayOrder   Int       @default(0) @map("display_order")
+  published      Boolean   @default(true)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, published, displayOrder])
+  @@map("education")
 }
