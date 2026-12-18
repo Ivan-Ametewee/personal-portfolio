@@ -1,5 +1,10 @@
 import type { Env } from './config/env.js';
 import { createPublicUrlResolver } from './integrations/supabase/public-url.js';
+import { createProjectCategoryRepository } from './modules/project-categories/project-categories.repository.js';
+import {
+  createProjectCategoryService,
+  type ProjectCategoryService,
+} from './modules/project-categories/project-categories.service.js';
 import { createProfileRepository } from './modules/profile/profile.repository.js';
 import { createProfileService, type ProfileService } from './modules/profile/profile.service.js';
 import { createProjectRepository } from './modules/projects/projects.repository.js';
@@ -9,6 +14,7 @@ import { createProjectService, type ProjectService } from './modules/projects/pr
 export interface AppServices {
   profile: ProfileService;
   projects: ProjectService;
+  projectCategories: ProjectCategoryService;
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
@@ -17,5 +23,6 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServic
   return {
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
+    projectCategories: createProjectCategoryService(createProjectCategoryRepository()),
   };
 }

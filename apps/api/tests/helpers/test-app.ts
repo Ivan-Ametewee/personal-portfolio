@@ -1,15 +1,18 @@
 import { createApp } from '../../src/app.js';
 import type { AppServices } from '../../src/services.js';
 
-const notImplemented = () => {
-  throw new Error('Service not provided to test app');
-};
+/** A service whose every method throws, for services a test does not exercise. */
+const unavailable = new Proxy(
+  {},
+  {
+    get: () => () => {
+      throw new Error('Service not provided to test app');
+    },
+  },
+) as never;
 
-/** Builds the app with fake services; unspecified service methods throw. */
+/** Builds the app with fake services; services not supplied throw when used. */
 export function createTestApp(services: Partial<AppServices> = {}) {
-  const defaults: AppServices = {
-    profile: { getPublicProfile: notImplemented },
-    projects: { listPublished: notImplemented, listFeatured: notImplemented, getPublishedBySlug: notImplemented },
-  };
-  return createApp({ NODE_ENV: 'test', FRONTEND_URL: 'http://localhost:5173' }, { ...defaults, ...services });
+  const all = new Proxy(services, { get: (target, key: string) => target[key as keyof AppServices] ?? unavailable });
+  return createApp({ NODE_ENV: 'test', FRONTEND_URL: 'http://localhost:5173' }, all as AppServices);
 }

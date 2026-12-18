@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { createHealthRouter } from '../modules/health/health.routes.js';
 import { createProfileRouter } from '../modules/profile/profile.routes.js';
+import { createProjectCategoriesRouter } from '../modules/project-categories/project-categories.routes.js';
 import { createProjectsRouter } from '../modules/projects/projects.routes.js';
 import type { AppServices } from '../services.js';
 
@@ -13,5 +14,6 @@ export function createV1Router(services: AppServices): Router {
   router.use('/health', createHealthRouter());
   router.use('/profile', createProfileRouter(services.profile));
   router.use('/projects', createProjectsRouter(services.projects));
+  router.use('/project-categories', createProjectCategoriesRouter(services.projectCategories));
   return router;
 }
