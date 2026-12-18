@@ -13,6 +13,8 @@ const envSchema = z.object({
   /** Public-read Supabase Storage bucket for portfolio media (writes are backend-only). */
   STORAGE_BUCKET: z.string().min(3).max(63).default('portfolio-media'),
   MEDIA_MAX_UPLOAD_BYTES: z.coerce.number().int().min(1).max(50 * 1024 * 1024).default(5 * 1024 * 1024),
+  /** Serve Swagger UI and the OpenAPI JSON. Defaults to enabled except in production. */
+  API_DOCS_ENABLED: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(5),
   CONTACT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(15 * 60 * 1000),

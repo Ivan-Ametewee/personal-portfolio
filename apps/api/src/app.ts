@@ -6,11 +6,12 @@ import { requestId } from './common/middleware/request-id.js';
 import { createCors } from './config/cors.js';
 import type { Env } from './config/env.js';
 import { createLogger, createRequestLogger } from './config/logger.js';
+import { createDocsRouter, docsEnabled } from './docs/swagger.js';
 import { API_V1_PREFIX, createV1Router } from './routes/v1.js';
 import type { AppServices } from './services.js';
 
 export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'> &
-  Partial<Pick<Env, 'TRUST_PROXY' | 'CONTACT_RATE_LIMIT_MAX' | 'CONTACT_RATE_LIMIT_WINDOW_MS'>>;
+  Partial<Pick<Env, 'TRUST_PROXY' | 'CONTACT_RATE_LIMIT_MAX' | 'CONTACT_RATE_LIMIT_WINDOW_MS' | 'API_DOCS_ENABLED'>>;
 
 export const JSON_BODY_LIMIT = '100kb';
 
@@ -25,6 +26,7 @@ export function createApp(config: AppConfig, services: AppServices): Express {
   app.use(createCors(config.FRONTEND_URL));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
+  if (docsEnabled(config)) app.use(createDocsRouter());
   app.use(API_V1_PREFIX, createV1Router(services, config));
 
   app.use(notFound);

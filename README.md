@@ -23,7 +23,12 @@ Copy `apps/api/.env.example` to `apps/api/.env` and fill in values from the Supa
 | `FRONTEND_URL` | API CORS | Allowed browser origin |
 | `STORAGE_BUCKET` | API media | Storage bucket name (default `portfolio-media`) |
 | `MEDIA_MAX_UPLOAD_BYTES` | API media | Upload size limit (default 5 MB) |
+| `API_DOCS_ENABLED` | API docs | Optional; Swagger UI is on by default except in production |
 | `TRUST_PROXY`, `CONTACT_RATE_LIMIT_*` | API | Optional; see `.env.example` |
+
+### API documentation
+
+With the API running, interactive docs are served at `/api-docs` and the OpenAPI 3.1 JSON at `/api-docs.json`. To try admin endpoints, click **Authorize** and paste a Supabase access token; it is not saved in the browser. Request schemas are generated from the same Zod validators the API uses, and a test fails if the docs describe a route that does not exist.
 
 ### Media storage
 
