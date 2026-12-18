@@ -341,3 +341,21 @@ model MediaAsset {
   @@index([visibility, mediaType])
   @@map("media_assets")
 }
+
+enum AdminRole {
+  ADMIN
+
+  @@map("admin_role")
+}
+
+/// Maps a Supabase Auth user (auth.users.id) to application admin rights.
+model AdminProfile {
+  id         String    @id @default(uuid()) @db.Uuid
+  authUserId String    @unique @map("auth_user_id") @db.Uuid
+  role       AdminRole @default(ADMIN)
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("admin_profiles")
+}
