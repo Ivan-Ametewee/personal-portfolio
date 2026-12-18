@@ -9,7 +9,7 @@ const notImplemented = () => {
 export function createTestApp(services: Partial<AppServices> = {}) {
   const defaults: AppServices = {
     profile: { getPublicProfile: notImplemented },
-    projects: { listPublished: notImplemented, listFeatured: notImplemented },
+    projects: { listPublished: notImplemented, listFeatured: notImplemented, getPublishedBySlug: notImplemented },
   };
   return createApp({ NODE_ENV: 'test', FRONTEND_URL: 'http://localhost:5173' }, { ...defaults, ...services });
 }

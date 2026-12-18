@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { encodeCursor } from '../../src/common/pagination/cursor.js';
 import type { ProjectRepository } from '../../src/modules/projects/projects.repository.js';
 import { createProjectService } from '../../src/modules/projects/projects.service.js';
-import { resolveUrl, summaryRecord } from '../helpers/project-fixtures.js';
+import { detailRecord, resolveUrl, summaryRecord } from '../helpers/project-fixtures.js';
 import { createTestApp } from '../helpers/test-app.js';
 
 const ids = ['00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b', '00000000-0000-4000-8000-00000000000c'];
@@ -99,5 +99,37 @@ describe('GET /api/v1/projects/featured', () => {
     const res = await request(app).get('/api/v1/projects/featured');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, data: { items: [] } });
+  });
+});
+
+describe('GET /api/v1/projects/:slug', () => {
+  it('returns 200 with the project detail for a published slug', async () => {
+    const findPublishedBySlug = vi.fn(async () => detailRecord());
+    const { app } = appWith({ findPublishedBySlug });
+    const res = await request(app).get('/api/v1/projects/sample-project');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ slug: 'sample-project', overview: 'Overview.', features: [expect.any(Object)] });
+    expect(findPublishedBySlug).toHaveBeenCalledWith('sample-project');
+  });
+
+  it('returns 404 for unknown or unpublished slugs', async () => {
+    const { app } = appWith({ findPublishedBySlug: async () => null });
+    const res = await request(app).get('/api/v1/projects/dev-sample-draft');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toMatchObject({ code: 'NOT_FOUND', message: 'Project not found.' });
+  });
+
+  it('rejects malformed slugs with 400 before querying', async () => {
+    const { app, repository } = appWith({});
+    const res = await request(app).get('/api/v1/projects/Not_A_Slug');
+    expect(res.status).toBe(400);
+    expect(repository.findPublishedBySlug).not.toHaveBeenCalled();
+  });
+
+  it('does not treat "featured" as a slug', async () => {
+    const { app, repository } = appWith({});
+    await request(app).get('/api/v1/projects/featured');
+    expect(repository.findFeatured).toHaveBeenCalled();
+    expect(repository.findPublishedBySlug).not.toHaveBeenCalled();
   });
 });
