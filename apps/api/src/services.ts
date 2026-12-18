@@ -6,6 +6,8 @@ import { createAdminExperienceRepository } from './modules/admin-experience/admi
 import { type AdminExperienceService, createAdminExperienceService } from './modules/admin-experience/admin-experience.service.js';
 import { createAdminProjectRepository } from './modules/admin-projects/admin-projects.repository.js';
 import { type AdminProjectService, createAdminProjectService } from './modules/admin-projects/admin-projects.service.js';
+import { createAdminSkillRepository } from './modules/admin-skills/admin-skills.repository.js';
+import { type AdminSkillService, createAdminSkillService } from './modules/admin-skills/admin-skills.service.js';
 import { createAdminRepository } from './modules/admin/admin.repository.js';
 import { createAdminService, type AdminService } from './modules/admin/admin.service.js';
 import { createSupabaseTokenVerifier, type TokenVerifier } from './modules/auth/token-verifier.js';
@@ -38,6 +40,7 @@ export interface AppServices {
   adminProjects: AdminProjectService;
   adminExperience: AdminExperienceService;
   adminEducation: AdminEducationService;
+  adminSkills: AdminSkillService;
   health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
@@ -59,6 +62,7 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_
     adminProjects: createAdminProjectService(createAdminProjectRepository()),
     adminExperience: createAdminExperienceService(createAdminExperienceRepository()),
     adminEducation: createAdminEducationService(createAdminEducationRepository()),
+    adminSkills: createAdminSkillService(createAdminSkillRepository()),
     health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
