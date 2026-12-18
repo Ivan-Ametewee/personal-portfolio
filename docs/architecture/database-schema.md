@@ -9,6 +9,24 @@
 
 ------------------------------------------------------------------------
 
+## Resolved contract decisions (2026-12-18)
+
+Where `database-schema.md`, `api-specification.md` and `tasks.md` disagreed, the owner approved the following. These override conflicting text elsewhere in the architecture documents.
+
+| Topic | Decision |
+|---|---|
+| `ProjectStatus` enum | `CONCEPT`, `IN_PROGRESS`, `PROTOTYPE`, `COMPLETED`, `MAINTENANCE`, `ARCHIVED` |
+| `Project.projectType` | Added. `ProjectType` enum: `PERSONAL`, `ACADEMIC`, `PROFESSIONAL`, `CLIENT`, `EXPERIMENTAL` |
+| `Project.contribution` | Added (nullable text). Required before publishing |
+| Project column names | `overview` (was `description`) and `repositoryUrl` (was `githubUrl`), matching the API |
+| `ContactMessageStatus` enum | `UNREAD`, `READ`, `REPLIED`, `ARCHIVED`, `SPAM`; default `UNREAD` |
+| `ProficiencyLevel` enum | `LEARNING`, `WORKING_KNOWLEDGE`, `PROJECT_EXPERIENCE`, `HANDS_ON_EXPERIENCE` (API example value `PRACTICAL` is not used) |
+| `DemoType` enum | `INTERACTIVE`, `VIDEO`, `SCREENSHOTS`, `NONE` (API example value `LOCAL_SIMULATION` is not used) |
+| Public endpoint paths | As in `api-specification.md` (`/experience`, `/contact-messages`), not `system-architecture.md` |
+| Error response shape | `{ success: false, error: { code, message, details?, requestId } }` per `api-specification.md` |
+
+---
+
 ## 1. Purpose and scope
 
 This document defines the relational database model for the personal
