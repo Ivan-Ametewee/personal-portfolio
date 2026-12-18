@@ -40,6 +40,6 @@ export function createV1Router(services: AppServices, config: AppConfig): Router
     ),
   );
   // Every /admin route requires a verified token and an active administrator.
-  router.use('/admin', ...adminGuard(services.auth, services.admin), createAdminRouter());
+  router.use('/admin', ...adminGuard(services.auth, services.admin), createAdminRouter(services));
   return router;
 }

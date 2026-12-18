@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { ok } from '../../common/responses/api-response.js';
+import type { AppServices } from '../../services.js';
+import { createAdminProjectsRouter } from '../admin-projects/admin-projects.routes.js';
 import type { AdminContext } from './admin.service.js';
 
 export interface AdminMeDto {
@@ -10,12 +12,13 @@ export interface AdminMeDto {
 }
 
 /** Routes mounted behind `adminGuard`; `req.admin` is always set here. */
-export function createAdminRouter(): Router {
+export function createAdminRouter(services: Pick<AppServices, 'adminProjects'>): Router {
   const router = Router();
   router.get('/me', (req, res) => {
     const { id, email, role } = req.admin!;
     // Only active administrators pass the guard; no tokens or auth internals are returned.
     res.json(ok<AdminMeDto>({ id, email, role, active: true }));
   });
+  router.use('/projects', createAdminProjectsRouter(services.adminProjects));
   return router;
 }
