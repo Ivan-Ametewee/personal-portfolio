@@ -17,10 +17,18 @@ export interface AdminProjectFilters extends ProjectFilters {
   published?: boolean;
 }
 
-export type ProjectWriteData = Omit<Prisma.ProjectUncheckedCreateInput, 'technologies' | 'features'> & {
+export type ProjectWriteData = Omit<Prisma.ProjectUncheckedCreateInput, 'technologies' | 'features'> & Relations;
+
+type Relations = {
   technologyIds?: string[];
   features?: { title: string; description: string; displayOrder?: number }[];
 };
+
+export type ProjectUpdateData = Omit<Prisma.ProjectUncheckedUpdateInput, 'technologies' | 'features'> & Relations;
+
+const technologyLinks = (ids: string[]) => ids.map((technologyId, displayOrder) => ({ technologyId, displayOrder }));
+const orderedFeatures = (features: NonNullable<Relations['features']>) =>
+  features.map((f, i) => ({ ...f, displayOrder: f.displayOrder ?? i }));
 
 export interface AdminProjectRepository {
   categoryExists(id: string): Promise<boolean>;
@@ -28,6 +36,8 @@ export interface AdminProjectRepository {
   findExistingTechnologyIds(ids: string[]): Promise<string[]>;
   /** Creates the project with its technology links and features in one atomic write. */
   create(data: ProjectWriteData): Promise<AdminProjectRecord>;
+  /** Updates scalars; supplied relation lists replace the existing ones in the same atomic write. */
+  update(id: string, data: ProjectUpdateData): Promise<AdminProjectRecord>;
   findById(id: string): Promise<AdminProjectRecord | null>;
   /** All projects regardless of publication state; fetches limit + 1 to detect a next page. */
   findMany(filters: AdminProjectFilters, limit: number, cursor?: ProjectCursor): Promise<AdminProjectListRecord[]>;
@@ -45,8 +55,18 @@ export function createAdminProjectRepository(
       db().project.create({
         data: {
           ...scalars,
-          technologies: { create: technologyIds.map((technologyId, displayOrder) => ({ technologyId, displayOrder })) },
-          features: { create: features.map((f, i) => ({ ...f, displayOrder: f.displayOrder ?? i })) },
+          technologies: { create: technologyLinks(technologyIds) },
+          features: { create: orderedFeatures(features) },
+        },
+        include: adminProjectInclude,
+      }),
+    update: (id, { technologyIds, features, ...scalars }) =>
+      db().project.update({
+        where: { id },
+        data: {
+          ...scalars,
+          ...(technologyIds && { technologies: { deleteMany: {}, create: technologyLinks(technologyIds) } }),
+          ...(features && { features: { deleteMany: {}, create: orderedFeatures(features) } }),
         },
         include: adminProjectInclude,
       }),

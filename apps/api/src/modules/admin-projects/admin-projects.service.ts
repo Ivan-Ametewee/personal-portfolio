@@ -1,7 +1,7 @@
 import { AppError } from '../../common/errors/app-error.js';
 import { withDatabaseErrors } from '../../common/errors/database-error.js';
-import { isUniqueViolation } from '../../common/errors/prisma-errors.js';
-import { fromDateOnly } from '../../common/mapping/serialize.js';
+import { isRecordNotFound, isUniqueViolation } from '../../common/errors/prisma-errors.js';
+import { fromDateOnly, toDateOnly } from '../../common/mapping/serialize.js';
 import { decodeCursor, toPage } from '../../common/pagination/cursor.js';
 import type { Collection } from '../../common/responses/api-response.js';
 import { projectCursorSchema } from '../projects/projects.schema.js';
@@ -11,8 +11,13 @@ import {
   toAdminProjectDto,
   toAdminProjectListItemDto,
 } from './admin-projects.mapper.js';
-import type { AdminProjectRepository, ProjectWriteData } from './admin-projects.repository.js';
-import type { CreateProjectInput, ListAdminProjectsQuery } from './admin-projects.schema.js';
+import type { AdminProjectRecord, AdminProjectRepository } from './admin-projects.repository.js';
+import {
+  type CreateProjectInput,
+  type ListAdminProjectsQuery,
+  projectRuleViolations,
+  type UpdateProjectInput,
+} from './admin-projects.schema.js';
 import { publishViolations } from './publish-rules.js';
 
 export const PROJECT_NOT_FOUND_MESSAGE = 'Project not found.';
@@ -20,8 +25,29 @@ export const SLUG_CONFLICT_MESSAGE = 'A project with this slug already exists.';
 
 export interface AdminProjectService {
   create(input: CreateProjectInput): Promise<AdminProjectDto>;
+  update(id: string, input: UpdateProjectInput): Promise<AdminProjectDto>;
   getById(id: string): Promise<AdminProjectDto>;
   list(query: ListAdminProjectsQuery): Promise<Required<Collection<AdminProjectListItemDto>>>;
+}
+
+/** Converts validated date-only strings to Date values, leaving omitted fields omitted. */
+function withDates<T extends { startDate?: string | null; endDate?: string | null }>({ startDate, endDate, ...rest }: T) {
+  return {
+    ...rest,
+    ...(startDate !== undefined && { startDate: fromDateOnly(startDate) }),
+    ...(endDate !== undefined && { endDate: fromDateOnly(endDate) }),
+  };
+}
+
+/** Runs a project write, translating slug collisions and vanished rows into client errors. */
+async function write(op: () => Promise<AdminProjectRecord>): Promise<AdminProjectDto> {
+  try {
+    return toAdminProjectDto(await op());
+  } catch (err) {
+    if (isUniqueViolation(err)) throw AppError.conflict(SLUG_CONFLICT_MESSAGE);
+    if (isRecordNotFound(err)) throw AppError.notFound(PROJECT_NOT_FOUND_MESSAGE);
+    throw err;
+  }
 }
 
 export function createAdminProjectService(repository: AdminProjectRepository, now = () => new Date()): AdminProjectService {
@@ -39,6 +65,12 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
     }
   }
 
+  async function findOrThrow(id: string) {
+    const project = await repository.findById(id);
+    if (!project) throw AppError.notFound(PROJECT_NOT_FOUND_MESSAGE);
+    return project;
+  }
+
   return {
     async create(input) {
       return withDatabaseErrors(async () => {
@@ -52,26 +84,39 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
           });
           if (issues.length) throw AppError.validation(issues, 'The project is not ready to be published.');
         }
-        const { startDate, endDate, ...rest } = input;
-        const data: ProjectWriteData = {
-          ...rest,
-          ...(startDate !== undefined && { startDate: fromDateOnly(startDate) }),
-          ...(endDate !== undefined && { endDate: fromDateOnly(endDate) }),
-          ...(input.published && { publishedAt: now() }),
+        return write(() => repository.create({ ...withDates(input), ...(input.published && { publishedAt: now() }) }));
+      });
+    },
+
+    async update(id, input) {
+      return withDatabaseErrors(async () => {
+        const current = await findOrThrow(id);
+        await assertReferencesExist(input);
+        // Cross-field rules apply to the resulting project, not just the supplied fields.
+        const merged = {
+          title: input.title ?? current.title,
+          slug: input.slug ?? current.slug,
+          shortDescription: input.shortDescription ?? current.shortDescription,
+          categoryId: input.categoryId !== undefined ? input.categoryId : current.categoryId,
+          status: input.status ?? current.status,
+          contribution: input.contribution !== undefined ? input.contribution : current.contribution,
+          demoType: input.demoType ?? current.demoType,
+          demoPath: input.demoPath !== undefined ? input.demoPath : current.demoPath,
+          startDate: input.startDate !== undefined ? input.startDate : toDateOnly(current.startDate),
+          endDate: input.endDate !== undefined ? input.endDate : toDateOnly(current.endDate),
         };
-        try {
-          return toAdminProjectDto(await repository.create(data));
-        } catch (err) {
-          if (isUniqueViolation(err)) throw AppError.conflict(SLUG_CONFLICT_MESSAGE);
-          throw err;
+        const ruleIssues = projectRuleViolations(merged);
+        if (ruleIssues.length) throw AppError.validation(ruleIssues);
+        if (current.published) {
+          const issues = publishViolations(merged);
+          if (issues.length) throw AppError.validation(issues, 'A published project must keep its required public content.');
         }
+        return write(() => repository.update(id, withDates(input)));
       });
     },
 
     async getById(id) {
-      const project = await withDatabaseErrors(() => repository.findById(id));
-      if (!project) throw AppError.notFound(PROJECT_NOT_FOUND_MESSAGE);
-      return toAdminProjectDto(project);
+      return toAdminProjectDto(await withDatabaseErrors(() => findOrThrow(id)));
     },
 
     async list({ limit, cursor, ...filters }) {

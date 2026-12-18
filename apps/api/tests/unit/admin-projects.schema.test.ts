@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createProjectSchema } from '../../src/modules/admin-projects/admin-projects.schema.js';
+import { createProjectSchema, updateProjectSchema } from '../../src/modules/admin-projects/admin-projects.schema.js';
 
 const minimal = { title: 'Example', slug: 'example', shortDescription: 'Short.', overview: 'Overview.' };
 const fields = (input: unknown) => {
@@ -58,5 +58,22 @@ describe('createProjectSchema', () => {
   it('rejects server-controlled fields', () => {
     expect(fields({ ...minimal, publishedAt: '2026-01-01T00:00:00Z' })).toEqual(['unrecognized_keys']);
     expect(fields({ ...minimal, id: '550e8400-e29b-41d4-a716-446655440000' })).toEqual(['unrecognized_keys']);
+  });
+});
+
+describe('updateProjectSchema', () => {
+  it('accepts any subset of fields', () => {
+    expect(updateProjectSchema.parse({ shortDescription: 'New.', featured: true })).toEqual({ shortDescription: 'New.', featured: true });
+  });
+
+  it('rejects an empty body, published, and unknown fields', () => {
+    expect(updateProjectSchema.safeParse({}).success).toBe(false);
+    expect(updateProjectSchema.safeParse({ published: true }).success).toBe(false);
+    expect(updateProjectSchema.safeParse({ slug: 'ok', extra: 1 }).success).toBe(false);
+  });
+
+  it('validates supplied fields', () => {
+    expect(updateProjectSchema.safeParse({ title: '  ' }).success).toBe(false);
+    expect(updateProjectSchema.safeParse({ startDate: '2026-05-01', endDate: '2026-04-01' }).success).toBe(false);
   });
 });

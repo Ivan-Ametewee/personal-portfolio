@@ -90,6 +90,20 @@ export const createProjectSchema = withRules(
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 
+/**
+ * PATCH body: any subset of writable fields. Publication state is changed only through
+ * the publish/unpublish endpoints, so `published` is rejected here.
+ */
+export const updateProjectSchema = withRules(
+  z
+    .strictObject(projectFields)
+    .omit({ published: true })
+    .partial()
+    .refine((v) => Object.keys(v).length > 0, 'Provide at least one field to update.'),
+);
+
+export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
+
 /** GET /admin/projects query: the public filters plus publication state; includes archived projects. */
 export const listAdminProjectsQuerySchema = listProjectsQuerySchema
   .extend({
