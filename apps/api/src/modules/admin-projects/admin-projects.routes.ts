@@ -34,5 +34,9 @@ export function createAdminProjectsRouter(service: AdminProjectService): Router 
     await service.delete(id);
     res.status(204).end();
   });
+  router.post('/:id/publish', validateRequest({ params: idParamsSchema }), async (req, res) => {
+    const { id } = req.validated.params as { id: string };
+    res.json(ok(await service.publish(id)));
+  });
   return router;
 }

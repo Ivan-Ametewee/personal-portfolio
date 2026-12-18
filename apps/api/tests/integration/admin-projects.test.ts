@@ -160,3 +160,18 @@ describe('DELETE /api/v1/admin/projects/:id', () => {
     expect(del).not.toHaveBeenCalled();
   });
 });
+
+describe('POST /api/v1/admin/projects/:id/publish', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('publishes for administrators only', async () => {
+    const publish = vi.fn(async () => ({ id: ID, published: true }));
+    const { app } = setup({ publish });
+    expect((await request(app).post(`/api/v1/admin/projects/${ID}/publish`)).status).toBe(401);
+    expect((await request(app).post(`/api/v1/admin/projects/${ID}/publish`).set(asUser)).status).toBe(403);
+    expect(publish).not.toHaveBeenCalled();
+    const res = await request(app).post(`/api/v1/admin/projects/${ID}/publish`).set(asAdmin);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ id: ID, published: true });
+  });
+});

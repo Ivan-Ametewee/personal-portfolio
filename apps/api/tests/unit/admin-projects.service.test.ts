@@ -179,3 +179,34 @@ describe('admin project service: delete', () => {
     await expect(service.delete(CATEGORY)).rejects.toMatchObject({ statusCode: 404, message: 'Project not found.' });
   });
 });
+
+describe('admin project service: publish', () => {
+  const ready = () => detailRecord({ published: false, publishedAt: null, categoryId: CATEGORY, contribution: 'Mine.', status: 'COMPLETED' });
+
+  it('publishes a complete project and stamps publishedAt', async () => {
+    const { service, repository } = setup({ findById: vi.fn(async () => ready()) });
+    await service.publish(CATEGORY);
+    expect(repository.update).toHaveBeenCalledWith(CATEGORY, { published: true, publishedAt: NOW });
+  });
+
+  it('rejects incomplete or archived projects with field details', async () => {
+    const { service, repository } = setup({
+      findById: vi.fn(async () => detailRecord({ published: false, categoryId: null, contribution: '  ', status: 'ARCHIVED' })),
+    });
+    const err = await service.publish(CATEGORY).catch((e) => e);
+    expect(err.statusCode).toBe(400);
+    expect(err.details.map((d: { field: string }) => d.field).sort()).toEqual(['categoryId', 'contribution', 'status']);
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('is idempotent for already published projects', async () => {
+    const { service, repository } = setup({ findById: vi.fn(async () => ({ ...ready(), published: true })) });
+    expect(await service.publish(CATEGORY)).toMatchObject({ published: true });
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 for an unknown project', async () => {
+    const { service } = setup({ findById: async () => null });
+    await expect(service.publish(CATEGORY)).rejects.toMatchObject({ statusCode: 404 });
+  });
+});
