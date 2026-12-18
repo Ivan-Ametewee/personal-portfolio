@@ -50,3 +50,26 @@ export const urlSchema = z
 
 /** Calendar date in `YYYY-MM-DD` form (PostgreSQL DATE); rejects impossible dates. */
 export const dateOnlySchema = z.iso.date('Date must be a valid YYYY-MM-DD date.');
+
+/** Required text: trimmed, non-empty after trimming, bounded. */
+const requiredText = (label: string, max: number) =>
+  z
+    .string({ message: `${label} is required.` })
+    .trim()
+    .min(1, `${label} is required.`)
+    .max(max, `${label} must be at most ${max} characters.`);
+
+export const CONTACT_MESSAGE_LIMITS = { fullName: 160, subject: 200, message: 5000 } as const;
+
+/**
+ * Public contact form submission (POST /contact-messages).
+ * Strict: callers cannot set status or any other server-controlled field.
+ */
+export const contactMessageSchema = z.strictObject({
+  fullName: requiredText('Name', CONTACT_MESSAGE_LIMITS.fullName),
+  email: emailSchema,
+  subject: requiredText('Subject', CONTACT_MESSAGE_LIMITS.subject),
+  message: requiredText('Message', CONTACT_MESSAGE_LIMITS.message),
+});
+
+export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
