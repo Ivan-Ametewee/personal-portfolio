@@ -18,6 +18,7 @@ export interface UploadMediaInput {
 }
 
 export interface AdminMediaService {
+  readonly maxUploadBytes: number;
   upload(input: UploadMediaInput): Promise<AdminMediaDto>;
 }
 
@@ -40,6 +41,7 @@ export function createAdminMediaService(
   config: { maxUploadBytes: number },
 ): AdminMediaService {
   return {
+    maxUploadBytes: config.maxUploadBytes,
     async upload(input) {
       const type = validateMediaFile({ buffer: input.buffer, declaredMimeType: input.declaredMimeType }, config.maxUploadBytes);
       if (type.mediaType === 'IMAGE' && !input.altText) {

@@ -1,4 +1,5 @@
 import type { Env } from './config/env.js';
+import { createMediaStorage } from './integrations/supabase/media-storage.js';
 import { lazySupabaseServerClient } from './integrations/supabase/supabase.client.js';
 import { createAdminContactMessageRepository } from './modules/admin-contact-messages/admin-contact-messages.repository.js';
 import {
@@ -14,6 +15,8 @@ import { createAdminEducationRepository } from './modules/admin-education/admin-
 import { type AdminEducationService, createAdminEducationService } from './modules/admin-education/admin-education.service.js';
 import { createAdminExperienceRepository } from './modules/admin-experience/admin-experience.repository.js';
 import { type AdminExperienceService, createAdminExperienceService } from './modules/admin-experience/admin-experience.service.js';
+import { createAdminMediaRepository } from './modules/admin-media/admin-media.repository.js';
+import { type AdminMediaService, createAdminMediaService } from './modules/admin-media/admin-media.service.js';
 import { createAdminProjectRepository } from './modules/admin-projects/admin-projects.repository.js';
 import { type AdminProjectService, createAdminProjectService } from './modules/admin-projects/admin-projects.service.js';
 import { createAdminSkillRepository } from './modules/admin-skills/admin-skills.repository.js';
@@ -59,6 +62,7 @@ export interface AppServices {
   adminTechnologies: AdminTechnologyService;
   adminContactMessages: AdminContactMessageService;
   adminDashboard: AdminDashboardService;
+  adminMedia: AdminMediaService;
   health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
@@ -71,9 +75,10 @@ export interface AppServices {
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
-export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY'>): AppServices {
+export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY' | 'STORAGE_BUCKET' | 'MEDIA_MAX_UPLOAD_BYTES'>): AppServices {
   const resolveUrl = createPublicUrlResolver(env.SUPABASE_URL);
   const supabase = lazySupabaseServerClient(env);
+  const mediaStorage = createMediaStorage(supabase, { bucket: env.STORAGE_BUCKET, supabaseUrl: env.SUPABASE_URL });
   return {
     auth: createSupabaseTokenVerifier(supabase),
     admin: createAdminService(createAdminRepository()),
@@ -84,6 +89,9 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_
     adminTechnologies: createAdminTechnologyService(createAdminTechnologyRepository()),
     adminContactMessages: createAdminContactMessageService(createAdminContactMessageRepository()),
     adminDashboard: createAdminDashboardService(createAdminDashboardRepository()),
+    adminMedia: createAdminMediaService(createAdminMediaRepository(), mediaStorage, {
+      maxUploadBytes: env.MEDIA_MAX_UPLOAD_BYTES,
+    }),
     health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),

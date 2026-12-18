@@ -4,6 +4,7 @@ import type { AppServices } from '../../services.js';
 import { createAdminContactMessagesRouter } from '../admin-contact-messages/admin-contact-messages.routes.js';
 import { createAdminEducationRouter } from '../admin-education/admin-education.routes.js';
 import { createAdminExperienceRouter } from '../admin-experience/admin-experience.routes.js';
+import { createAdminMediaRouter } from '../admin-media/admin-media.routes.js';
 import { createAdminProjectsRouter } from '../admin-projects/admin-projects.routes.js';
 import { createAdminSkillsRouter } from '../admin-skills/admin-skills.routes.js';
 import { createAdminTechnologiesRouter } from '../admin-technologies/admin-technologies.routes.js';
@@ -17,7 +18,7 @@ export interface AdminMeDto {
 }
 
 /** Routes mounted behind `adminGuard`; `req.admin` is always set here. */
-export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 'adminExperience' | 'adminEducation' | 'adminSkills' | 'adminTechnologies' | 'adminContactMessages' | 'adminDashboard'>): Router {
+export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 'adminExperience' | 'adminEducation' | 'adminSkills' | 'adminTechnologies' | 'adminContactMessages' | 'adminDashboard' | 'adminMedia'>): Router {
   const router = Router();
   router.get('/me', (req, res) => {
     const { id, email, role } = req.admin!;
@@ -33,5 +34,6 @@ export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 
   router.use('/skills', createAdminSkillsRouter(services.adminSkills));
   router.use('/technologies', createAdminTechnologiesRouter(services.adminTechnologies));
   router.use('/contact-messages', createAdminContactMessagesRouter(services.adminContactMessages));
+  router.use('/media', createAdminMediaRouter(services.adminMedia));
   return router;
 }
