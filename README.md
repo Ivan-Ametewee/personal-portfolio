@@ -21,5 +21,16 @@ Copy `apps/api/.env.example` to `apps/api/.env` and fill in values from the Supa
 | `SUPABASE_ANON_KEY` | API | Publishable key |
 | `SUPABASE_SERVICE_ROLE_KEY` | API only, never the frontend | Secret key |
 | `FRONTEND_URL` | API CORS | Allowed browser origin |
+| `STORAGE_BUCKET` | API media | Storage bucket name (default `portfolio-media`) |
+| `MEDIA_MAX_UPLOAD_BYTES` | API media | Upload size limit (default 5 MB) |
+| `TRUST_PROXY`, `CONTACT_RATE_LIMIT_*` | API | Optional; see `.env.example` |
+
+### Media storage
+
+Run `pnpm --filter @portfolio/api storage:setup` once per Supabase project. It creates or updates the bucket. Rerunning it is safe.
+
+- **Public read.** Objects are served from their public URL, so upload only content meant to be public.
+- **No public write.** The bucket has no storage policies for the `anon` or `authenticated` roles, so only the backend (service-role key) can upload, replace or delete objects.
+- **Limits enforced by Supabase** (and again by the API): JPEG, PNG and WebP images, plus PDF for approved documents such as the CV, up to `MEDIA_MAX_UPLOAD_BYTES`.
 
 See [`docs/`](docs/) for the architecture, API specification, database schema and implementation plan.

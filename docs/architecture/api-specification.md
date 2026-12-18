@@ -27,6 +27,7 @@ Where `database-schema.md`, `api-specification.md` and `tasks.md` disagreed, the
 | `DemoType` enum | `INTERACTIVE`, `VIDEO`, `SCREENSHOTS`, `NONE` (API example value `LOCAL_SIMULATION` is not used) |
 | Public endpoint paths | As in `api-specification.md` (`/experience`, `/contact-messages`), not `system-architecture.md` |
 | Error response shape | `{ success: false, error: { code, message, details?, requestId } }` per `api-specification.md` |
+| Media storage | One public-read Supabase Storage bucket `portfolio-media` (as in §15.2), not the split buckets suggested in `system-architecture.md` §10. Writes only through the backend (service role); 5 MB default limit; JPEG, PNG, WebP and PDF |
 
 ---
 

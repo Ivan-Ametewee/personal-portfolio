@@ -12,7 +12,8 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "postinstall": "prisma generate",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "storage:setup": "tsx --env-file-if-exists=.env scripts/setup-storage.ts"
   },
   "dependencies": {
     "@portfolio/validation": "workspace:*",

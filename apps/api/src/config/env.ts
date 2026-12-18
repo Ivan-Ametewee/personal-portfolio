@@ -10,6 +10,9 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   FRONTEND_URL: z.url(),
   /** Number of reverse-proxy hops to trust for client IPs (0 when exposed directly). */
+  /** Public-read Supabase Storage bucket for portfolio media (writes are backend-only). */
+  STORAGE_BUCKET: z.string().min(3).max(63).default('portfolio-media'),
+  MEDIA_MAX_UPLOAD_BYTES: z.coerce.number().int().min(1).max(50 * 1024 * 1024).default(5 * 1024 * 1024),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(5),
   CONTACT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(15 * 60 * 1000),
