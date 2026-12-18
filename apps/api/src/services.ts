@@ -1,4 +1,6 @@
 import type { Env } from './config/env.js';
+import { createEducationRepository } from './modules/education/education.repository.js';
+import { createEducationService, type EducationService } from './modules/education/education.service.js';
 import { createExperienceRepository } from './modules/experience/experience.repository.js';
 import { createExperienceService, type ExperienceService } from './modules/experience/experience.service.js';
 import { createTechnologyRepository } from './modules/technologies/technologies.repository.js';
@@ -21,6 +23,7 @@ export interface AppServices {
   projectCategories: ProjectCategoryService;
   technologies: TechnologyService;
   experience: ExperienceService;
+  education: EducationService;
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
@@ -32,5 +35,6 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServic
     projectCategories: createProjectCategoryService(createProjectCategoryRepository()),
     technologies: createTechnologyService(createTechnologyRepository()),
     experience: createExperienceService(createExperienceRepository()),
+    education: createEducationService(createEducationRepository()),
   };
 }
