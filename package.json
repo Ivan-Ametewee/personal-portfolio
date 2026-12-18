@@ -8,8 +8,12 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
-    "test": "pnpm -r run test"
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm -r run test",
+    "format": "pnpm -r run format"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
