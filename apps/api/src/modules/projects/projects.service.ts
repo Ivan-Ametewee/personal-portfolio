@@ -7,6 +7,7 @@ import { type ListProjectsQuery, projectCursorSchema } from './projects.schema.j
 
 export interface ProjectService {
   listPublished(query: ListProjectsQuery): Promise<Required<Collection<ProjectSummaryDto>>>;
+  listFeatured(): Promise<ProjectSummaryDto[]>;
 }
 
 export function createProjectService(repository: ProjectRepository, resolveUrl: MediaUrlResolver): ProjectService {
@@ -16,6 +17,11 @@ export function createProjectService(repository: ProjectRepository, resolveUrl: 
       const rows = await withDatabaseErrors(() => repository.findPublished(filters, limit, after));
       const page = toPage(rows, limit, (p) => ({ displayOrder: p.displayOrder, id: p.id }));
       return { ...page, items: page.items.map((p) => toProjectSummaryDto(p, resolveUrl)) };
+    },
+
+    async listFeatured() {
+      const rows = await withDatabaseErrors(() => repository.findFeatured());
+      return rows.map((p) => toProjectSummaryDto(p, resolveUrl));
     },
   };
 }

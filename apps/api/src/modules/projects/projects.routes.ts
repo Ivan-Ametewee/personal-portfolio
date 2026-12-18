@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { ok } from '../../common/responses/api-response.js';
+import { collection, ok } from '../../common/responses/api-response.js';
 import { validateRequest } from '../../common/validation/validate-request.js';
 import { type ListProjectsQuery, listProjectsQuerySchema } from './projects.schema.js';
 import type { ProjectService } from './projects.service.js';
@@ -9,6 +9,11 @@ export function createProjectsRouter(service: ProjectService): Router {
 
   router.get('/', validateRequest({ query: listProjectsQuerySchema }), async (req, res) => {
     res.json(ok(await service.listPublished(req.validated.query as ListProjectsQuery)));
+  });
+
+  // Registered before any /:slug route so "featured" is never treated as a slug.
+  router.get('/featured', async (_req, res) => {
+    res.json(collection(await service.listFeatured()));
   });
 
   return router;

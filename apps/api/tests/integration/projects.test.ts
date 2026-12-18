@@ -81,3 +81,23 @@ describe('GET /api/v1/projects', () => {
     expect(res.body.error.code).toBe('INVALID_CURSOR');
   });
 });
+
+describe('GET /api/v1/projects/featured', () => {
+  it('returns featured projects using the summary representation', async () => {
+    const { app, repository } = appWith({ findFeatured: async () => [rows[0]!] });
+    const res = await request(app).get('/api/v1/projects/featured');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, data: { items: [expect.objectContaining({ slug: 'project-0', featured: true })] } });
+    expect(Object.keys(res.body.data.items[0]).sort()).toEqual(
+      ['category', 'coverImage', 'endDate', 'featured', 'id', 'shortDescription', 'slug', 'startDate', 'status', 'technologies', 'title'],
+    );
+    expect(repository.findPublished).not.toHaveBeenCalled();
+  });
+
+  it('returns a valid empty collection', async () => {
+    const { app } = appWith({});
+    const res = await request(app).get('/api/v1/projects/featured');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, data: { items: [] } });
+  });
+});
