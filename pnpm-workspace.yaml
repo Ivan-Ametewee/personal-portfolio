@@ -5,3 +5,5 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: true
   prisma: true
+  # Install-time analytics pulled in by swagger-ui-dist; not needed.
+  '@scarf/scarf': false
