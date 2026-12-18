@@ -38,6 +38,8 @@ export interface AdminProjectRepository {
   create(data: ProjectWriteData): Promise<AdminProjectRecord>;
   /** Updates scalars; supplied relation lists replace the existing ones in the same atomic write. */
   update(id: string, data: ProjectUpdateData): Promise<AdminProjectRecord>;
+  /** Deletes the project; features and technology links cascade, media is detached (SET NULL). */
+  delete(id: string): Promise<void>;
   findById(id: string): Promise<AdminProjectRecord | null>;
   /** All projects regardless of publication state; fetches limit + 1 to detect a next page. */
   findMany(filters: AdminProjectFilters, limit: number, cursor?: ProjectCursor): Promise<AdminProjectListRecord[]>;
@@ -70,6 +72,9 @@ export function createAdminProjectRepository(
         },
         include: adminProjectInclude,
       }),
+    delete: async (id) => {
+      await db().project.delete({ where: { id }, select: { id: true } });
+    },
     findById: (id) => db().project.findUnique({ where: { id }, include: adminProjectInclude }),
     findMany: ({ published, ...filters }, limit, cursor) =>
       db().project.findMany({

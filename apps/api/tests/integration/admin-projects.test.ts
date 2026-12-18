@@ -134,3 +134,29 @@ describe('PATCH /api/v1/admin/projects/:id', () => {
     expect((await request(app).patch(`/api/v1/admin/projects/${ID}`).send({ title: 'X' })).status).toBe(401);
   });
 });
+
+describe('DELETE /api/v1/admin/projects/:id', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('returns 204 with no body on success', async () => {
+    const del = vi.fn(async () => undefined);
+    const { app } = setup({ delete: del });
+    const res = await request(app).delete(`/api/v1/admin/projects/${ID}`).set(asAdmin);
+    expect(res.status).toBe(204);
+    expect(res.text).toBe('');
+    expect(del).toHaveBeenCalledWith(ID);
+  });
+
+  it('returns 404 for an unknown project and 400 for a bad UUID', async () => {
+    const { app } = setup({ delete: async () => Promise.reject(AppError.notFound('Project not found.')) });
+    expect((await request(app).delete(`/api/v1/admin/projects/${ID}`).set(asAdmin)).status).toBe(404);
+    expect((await request(app).delete('/api/v1/admin/projects/nope').set(asAdmin)).status).toBe(400);
+  });
+
+  it('requires an administrator', async () => {
+    const del = vi.fn();
+    const { app } = setup({ delete: del });
+    expect((await request(app).delete(`/api/v1/admin/projects/${ID}`).set(asUser)).status).toBe(403);
+    expect(del).not.toHaveBeenCalled();
+  });
+});

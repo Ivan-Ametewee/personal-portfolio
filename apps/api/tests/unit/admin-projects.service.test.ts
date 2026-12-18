@@ -18,6 +18,7 @@ function setup(overrides: Partial<AdminProjectRepository> = {}) {
     findMany: vi.fn(async () => [detailRecord()]),
     findById: vi.fn(async () => detailRecord()),
     update: vi.fn(async () => detailRecord()),
+    delete: vi.fn(async () => undefined),
     ...overrides,
   };
   return { repository, service: createAdminProjectService(repository, () => NOW) };
@@ -162,5 +163,19 @@ describe('admin project service: update', () => {
     await expect(conflict.service.update(ID, { slug: 'taken' })).rejects.toMatchObject({ statusCode: 409 });
     const gone = setup({ findById: vi.fn(async () => draft()), update: async () => Promise.reject(err('P2025')) });
     await expect(gone.service.update(ID, { title: 'X' })).rejects.toMatchObject({ statusCode: 404 });
+  });
+});
+
+describe('admin project service: delete', () => {
+  it('deletes through the repository', async () => {
+    const { service, repository } = setup();
+    await service.delete(CATEGORY);
+    expect(repository.delete).toHaveBeenCalledWith(CATEGORY);
+  });
+
+  it('maps a missing project to 404', async () => {
+    const missing = new Prisma.PrismaClientKnownRequestError('No record', { code: 'P2025', clientVersion: 'test' });
+    const { service } = setup({ delete: async () => Promise.reject(missing) });
+    await expect(service.delete(CATEGORY)).rejects.toMatchObject({ statusCode: 404, message: 'Project not found.' });
   });
 });

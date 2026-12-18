@@ -26,6 +26,7 @@ export const SLUG_CONFLICT_MESSAGE = 'A project with this slug already exists.';
 export interface AdminProjectService {
   create(input: CreateProjectInput): Promise<AdminProjectDto>;
   update(id: string, input: UpdateProjectInput): Promise<AdminProjectDto>;
+  delete(id: string): Promise<void>;
   getById(id: string): Promise<AdminProjectDto>;
   list(query: ListAdminProjectsQuery): Promise<Required<Collection<AdminProjectListItemDto>>>;
 }
@@ -112,6 +113,17 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
           if (issues.length) throw AppError.validation(issues, 'A published project must keep its required public content.');
         }
         return write(() => repository.update(id, withDates(input)));
+      });
+    },
+
+    async delete(id) {
+      await withDatabaseErrors(async () => {
+        try {
+          await repository.delete(id);
+        } catch (err) {
+          if (isRecordNotFound(err)) throw AppError.notFound(PROJECT_NOT_FOUND_MESSAGE);
+          throw err;
+        }
       });
     },
 
