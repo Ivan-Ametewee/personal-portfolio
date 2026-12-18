@@ -1,4 +1,6 @@
 import type { Env } from './config/env.js';
+import { createExperienceRepository } from './modules/experience/experience.repository.js';
+import { createExperienceService, type ExperienceService } from './modules/experience/experience.service.js';
 import { createTechnologyRepository } from './modules/technologies/technologies.repository.js';
 import { createTechnologyService, type TechnologyService } from './modules/technologies/technologies.service.js';
 import { createPublicUrlResolver } from './integrations/supabase/public-url.js';
@@ -18,6 +20,7 @@ export interface AppServices {
   projects: ProjectService;
   projectCategories: ProjectCategoryService;
   technologies: TechnologyService;
+  experience: ExperienceService;
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
@@ -28,5 +31,6 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServic
     projects: createProjectService(createProjectRepository(), resolveUrl),
     projectCategories: createProjectCategoryService(createProjectCategoryRepository()),
     technologies: createTechnologyService(createTechnologyRepository()),
+    experience: createExperienceService(createExperienceRepository()),
   };
 }
