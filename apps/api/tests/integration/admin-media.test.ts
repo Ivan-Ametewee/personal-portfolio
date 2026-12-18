@@ -14,7 +14,7 @@ function setup() {
     id: 'm-1', displayOrder: 0, visibility: 'PUBLIC', createdAt: new Date(), updatedAt: new Date(), ...data,
   }));
   const storage: MediaStorage = { bucket: 'portfolio-media', upload: vi.fn(async () => undefined), remove: vi.fn(async () => undefined), publicUrl: (p) => `https://cdn.test/${p}` };
-  const adminMedia = createAdminMediaService({ projectExists: async () => true, create: create as never }, storage, { maxUploadBytes: MAX });
+  const adminMedia = createAdminMediaService({ projectExists: async () => true, create: create as never, findMany: vi.fn() }, storage, { maxUploadBytes: MAX });
   return { app: createTestApp({ auth: fakeAuth, admin: fakeAdmin, adminMedia }), create, storage };
 }
 
@@ -70,5 +70,18 @@ describe('POST /api/v1/admin/media', () => {
     expect((await request(app).post('/api/v1/admin/media').attach('file', png, 'a.png')).status).toBe(401);
     expect((await request(app).post('/api/v1/admin/media').set(asUser).attach('file', png, 'a.png')).status).toBe(403);
     expect(storage.upload).not.toHaveBeenCalled();
+  });
+});
+
+describe('GET /api/v1/admin/media', () => {
+  it('lists media for administrators with pagination parameters', async () => {
+    const list = vi.fn(async () => ({ items: [], nextCursor: null }));
+    const app = createTestApp({ auth: fakeAuth, admin: fakeAdmin, adminMedia: { maxUploadBytes: 1, upload: vi.fn(), list } } as never);
+    const res = await request(app).get(`/api/v1/admin/media?limit=10&projectId=${PROJECT}`).set(asAdmin);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ items: [], nextCursor: null });
+    expect(list).toHaveBeenCalledWith({ limit: 10, projectId: PROJECT });
+    expect((await request(app).get('/api/v1/admin/media?limit=0').set(asAdmin)).status).toBe(400);
+    expect((await request(app).get('/api/v1/admin/media').set(asUser)).status).toBe(403);
   });
 });

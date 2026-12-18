@@ -11,6 +11,7 @@ const ADMIN_USER = '11111111-1111-4111-8111-111111111111';
 function setup(overrides: { repo?: Partial<AdminMediaRepository>; storage?: Partial<MediaStorage> } = {}) {
   const repository: AdminMediaRepository = {
     projectExists: vi.fn(async () => true),
+    findMany: vi.fn(async () => []),
     create: vi.fn(async (data) => ({
       id: 'm-1', displayOrder: 0, visibility: 'PUBLIC', createdAt: new Date('2026-12-18T00:00:00Z'), updatedAt: new Date(),
       altText: null, caption: null, projectId: null, uploadedBy: null, ...data,
@@ -86,5 +87,24 @@ describe('media upload service', () => {
     const { service, repository } = setup({ storage: { upload: async () => Promise.reject(new Error('storage down')) } });
     await expect(service.upload({ buffer: png, originalName: 'x.png', altText: 'x', uploadedBy: ADMIN_USER })).rejects.toThrow();
     expect(repository.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('media listing', () => {
+  const row = (id: string) => ({
+    id, projectId: null, bucket: 'portfolio-media', storagePath: `images/${id}.png`, fileName: 'a.png', mimeType: 'image/png',
+    fileSize: 10n, altText: 'A', caption: null, mediaType: 'IMAGE' as const, visibility: 'PUBLIC' as const, displayOrder: 0,
+    uploadedBy: ADMIN_USER, createdAt: new Date('2026-12-18T00:00:00Z'), updatedAt: new Date(),
+  });
+
+  it('paginates with an ID cursor and returns metadata with URLs', async () => {
+    const A = '20000000-0000-4000-8000-000000000001';
+    const { service, repository } = setup({ repo: { findMany: vi.fn(async () => [row(A), row('20000000-0000-4000-8000-000000000002')]) } });
+    const page = await service.list({ limit: 1, projectId: PROJECT });
+    expect(repository.findMany).toHaveBeenCalledWith({ projectId: PROJECT }, 1, undefined);
+    expect(page.items[0]).toMatchObject({ id: A, url: `https://cdn.test/images/${A}.png`, fileSize: 10 });
+    expect(page.items[0]).not.toHaveProperty('uploadedBy');
+    await service.list({ limit: 1, cursor: page.nextCursor! });
+    expect(repository.findMany).toHaveBeenLastCalledWith({ projectId: undefined }, 1, A);
   });
 });

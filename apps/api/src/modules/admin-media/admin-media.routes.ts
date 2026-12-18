@@ -3,12 +3,20 @@ import { AppError } from '../../common/errors/app-error.js';
 import { singleFileUpload } from '../../common/middleware/single-file-upload.js';
 import { ok } from '../../common/responses/api-response.js';
 import { validateRequest } from '../../common/validation/validate-request.js';
-import { type UploadMediaFields, uploadMediaFieldsSchema } from './admin-media.schema.js';
+import {
+  type ListMediaQuery,
+  listMediaQuerySchema,
+  type UploadMediaFields,
+  uploadMediaFieldsSchema,
+} from './admin-media.schema.js';
 import type { AdminMediaService } from './admin-media.service.js';
 
 /** Mounted under /admin, behind the administrator guard. */
 export function createAdminMediaRouter(service: AdminMediaService): Router {
   const router = Router();
+  router.get('/', validateRequest({ query: listMediaQuerySchema }), async (req, res) => {
+    res.json(ok(await service.list(req.validated.query as ListMediaQuery)));
+  });
   router.post(
     '/',
     singleFileUpload('file', service.maxUploadBytes),

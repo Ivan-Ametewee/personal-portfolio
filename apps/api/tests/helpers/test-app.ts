@@ -13,7 +13,11 @@ const unavailable = new Proxy(
 
 /** Services that expose configuration read while routes are built. */
 const configuredDefaults: Partial<AppServices> = {
-  adminMedia: { maxUploadBytes: 1024, upload: () => Promise.reject(new Error('Service not provided to test app')) },
+  adminMedia: {
+    maxUploadBytes: 1024,
+    upload: () => Promise.reject(new Error('Service not provided to test app')),
+    list: () => Promise.reject(new Error('Service not provided to test app')),
+  },
 };
 
 /** Builds the app with fake services; services not supplied throw when used. */

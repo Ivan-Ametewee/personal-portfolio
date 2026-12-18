@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../../common/errors/app-error.js';
 import { withDatabaseErrors } from '../../common/errors/database-error.js';
+import { decodeCursor, toPage } from '../../common/pagination/cursor.js';
+import type { Collection } from '../../common/responses/api-response.js';
 import type { MediaStorage } from '../../integrations/supabase/media-storage.js';
 import { type AdminMediaDto, toAdminMediaDto } from './admin-media.mapper.js';
 import type { AdminMediaRepository } from './admin-media.repository.js';
+import { type ListMediaQuery, mediaCursorSchema } from './admin-media.schema.js';
 import { type DetectedFileType, validateMediaFile } from './file-validation.js';
 
 export interface UploadMediaInput {
@@ -20,6 +23,7 @@ export interface UploadMediaInput {
 export interface AdminMediaService {
   readonly maxUploadBytes: number;
   upload(input: UploadMediaInput): Promise<AdminMediaDto>;
+  list(query: ListMediaQuery): Promise<Required<Collection<AdminMediaDto>>>;
 }
 
 /** Keeps a display-safe original filename: no directories or control characters, bounded length. */
@@ -75,6 +79,13 @@ export function createAdminMediaService(
         await storage.remove(objectPath).catch(() => undefined);
         throw err;
       }
+    },
+
+    async list({ limit, cursor, projectId }) {
+      const after = cursor ? decodeCursor(cursor, mediaCursorSchema).id : undefined;
+      const rows = await withDatabaseErrors(() => repository.findMany({ projectId }, limit, after));
+      const page = toPage(rows, limit, (m) => ({ id: m.id }));
+      return { ...page, items: page.items.map((m) => toAdminMediaDto(m, storage.publicUrl)) };
     },
   };
 }
