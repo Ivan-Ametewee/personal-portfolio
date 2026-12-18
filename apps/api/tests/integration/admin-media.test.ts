@@ -14,7 +14,7 @@ function setup() {
     id: 'm-1', displayOrder: 0, visibility: 'PUBLIC', createdAt: new Date(), updatedAt: new Date(), ...data,
   }));
   const storage: MediaStorage = { bucket: 'portfolio-media', upload: vi.fn(async () => undefined), remove: vi.fn(async () => undefined), publicUrl: (p) => `https://cdn.test/${p}` };
-  const adminMedia = createAdminMediaService({ projectExists: async () => true, create: create as never, findMany: vi.fn() }, storage, { maxUploadBytes: MAX });
+  const adminMedia = createAdminMediaService({ projectExists: async () => true, create: create as never, findMany: vi.fn(), findById: vi.fn(), delete: vi.fn(), restore: vi.fn() }, storage, { maxUploadBytes: MAX });
   return { app: createTestApp({ auth: fakeAuth, admin: fakeAdmin, adminMedia }), create, storage };
 }
 
@@ -83,5 +83,19 @@ describe('GET /api/v1/admin/media', () => {
     expect(list).toHaveBeenCalledWith({ limit: 10, projectId: PROJECT });
     expect((await request(app).get('/api/v1/admin/media?limit=0').set(asAdmin)).status).toBe(400);
     expect((await request(app).get('/api/v1/admin/media').set(asUser)).status).toBe(403);
+  });
+});
+
+describe('DELETE /api/v1/admin/media/:id', () => {
+  const ID = '30000000-0000-4000-8000-000000000001';
+
+  it('deletes for administrators only and returns 204', async () => {
+    const del = vi.fn(async () => undefined);
+    const app = createTestApp({ auth: fakeAuth, admin: fakeAdmin, adminMedia: { maxUploadBytes: 1, upload: vi.fn(), list: vi.fn(), delete: del } } as never);
+    expect((await request(app).delete(`/api/v1/admin/media/${ID}`).set(asUser)).status).toBe(403);
+    expect((await request(app).delete('/api/v1/admin/media/nope').set(asAdmin)).status).toBe(400);
+    const res = await request(app).delete(`/api/v1/admin/media/${ID}`).set(asAdmin);
+    expect(res.status).toBe(204);
+    expect(del).toHaveBeenCalledWith(ID);
   });
 });

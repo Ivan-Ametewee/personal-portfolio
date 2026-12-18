@@ -12,6 +12,9 @@ function setup(overrides: { repo?: Partial<AdminMediaRepository>; storage?: Part
   const repository: AdminMediaRepository = {
     projectExists: vi.fn(async () => true),
     findMany: vi.fn(async () => []),
+    findById: vi.fn(async () => null),
+    delete: vi.fn(async () => undefined),
+    restore: vi.fn(async () => undefined),
     create: vi.fn(async (data) => ({
       id: 'm-1', displayOrder: 0, visibility: 'PUBLIC', createdAt: new Date('2026-12-18T00:00:00Z'), updatedAt: new Date(),
       altText: null, caption: null, projectId: null, uploadedBy: null, ...data,
@@ -106,5 +109,42 @@ describe('media listing', () => {
     expect(page.items[0]).not.toHaveProperty('uploadedBy');
     await service.list({ limit: 1, cursor: page.nextCursor! });
     expect(repository.findMany).toHaveBeenLastCalledWith({ projectId: undefined }, 1, A);
+  });
+});
+
+describe('media deletion', () => {
+  const record = {
+    id: 'm-1', projectId: PROJECT, bucket: 'portfolio-media', storagePath: 'projects/p/m-1.png', fileName: 'a.png', mimeType: 'image/png',
+    fileSize: 10n, altText: 'A', caption: null, mediaType: 'IMAGE' as const, visibility: 'PUBLIC' as const, displayOrder: 0,
+    uploadedBy: null, createdAt: new Date(), updatedAt: new Date(),
+  };
+
+  it('deletes the record, then the stored object', async () => {
+    const order: string[] = [];
+    const { service } = setup({
+      repo: { findById: async () => record, delete: async () => void order.push('row') },
+      storage: { remove: async () => void order.push('object') },
+    });
+    await service.delete('m-1');
+    expect(order).toEqual(['row', 'object']);
+  });
+
+  it('restores the record if the storage delete fails', async () => {
+    const { service, repository } = setup({
+      repo: { findById: async () => record },
+      storage: { remove: async () => Promise.reject(Object.assign(new Error('x'), { code: 'STORAGE_ERROR' })) },
+    });
+    await expect(service.delete('m-1')).rejects.toMatchObject({ code: 'STORAGE_ERROR' });
+    expect(repository.restore).toHaveBeenCalledWith(record);
+  });
+
+  it('leaves storage untouched if the database delete fails', async () => {
+    const { service, storage } = setup({ repo: { findById: async () => record, delete: async () => Promise.reject(new Error('db')) } });
+    await expect(service.delete('m-1')).rejects.toMatchObject({ code: 'DATABASE_ERROR' });
+    expect(storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 for unknown media', async () => {
+    await expect(setup().service.delete('m-1')).rejects.toMatchObject({ statusCode: 404 });
   });
 });

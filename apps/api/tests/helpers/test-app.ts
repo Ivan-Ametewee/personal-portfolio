@@ -17,6 +17,7 @@ const configuredDefaults: Partial<AppServices> = {
     maxUploadBytes: 1024,
     upload: () => Promise.reject(new Error('Service not provided to test app')),
     list: () => Promise.reject(new Error('Service not provided to test app')),
+    delete: () => Promise.reject(new Error('Service not provided to test app')),
   },
 };
 

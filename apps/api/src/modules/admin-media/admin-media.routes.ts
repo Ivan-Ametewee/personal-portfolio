@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { AppError } from '../../common/errors/app-error.js';
 import { singleFileUpload } from '../../common/middleware/single-file-upload.js';
 import { ok } from '../../common/responses/api-response.js';
+import { idParamsSchema } from '../../common/validation/schemas.js';
 import { validateRequest } from '../../common/validation/validate-request.js';
 import {
   type ListMediaQuery,
@@ -36,5 +37,10 @@ export function createAdminMediaRouter(service: AdminMediaService): Router {
       res.status(201).json(ok(media));
     },
   );
+  router.delete('/:id', validateRequest({ params: idParamsSchema }), async (req, res) => {
+    const { id } = req.validated.params as { id: string };
+    await service.delete(id);
+    res.status(204).end();
+  });
   return router;
 }
