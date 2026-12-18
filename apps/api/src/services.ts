@@ -1,4 +1,6 @@
 import type { Env } from './config/env.js';
+import { createContactMessageRepository } from './modules/contact-messages/contact-messages.repository.js';
+import { createContactMessageService, type ContactMessageService } from './modules/contact-messages/contact-messages.service.js';
 import { createSkillRepository } from './modules/skills/skills.repository.js';
 import { createSkillService, type SkillService } from './modules/skills/skills.service.js';
 import { createEducationRepository } from './modules/education/education.repository.js';
@@ -27,6 +29,7 @@ export interface AppServices {
   experience: ExperienceService;
   education: EducationService;
   skills: SkillService;
+  contactMessages: ContactMessageService;
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
@@ -40,5 +43,6 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServic
     experience: createExperienceService(createExperienceRepository()),
     education: createEducationService(createEducationRepository()),
     skills: createSkillService(createSkillRepository()),
+    contactMessages: createContactMessageService(createContactMessageRepository()),
   };
 }
