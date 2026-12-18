@@ -175,3 +175,17 @@ describe('POST /api/v1/admin/projects/:id/publish', () => {
     expect(res.body.data).toEqual({ id: ID, published: true });
   });
 });
+
+describe('POST /api/v1/admin/projects/:id/unpublish', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('unpublishes for administrators only', async () => {
+    const unpublish = vi.fn(async () => ({ id: ID, published: false }));
+    const { app } = setup({ unpublish });
+    expect((await request(app).post(`/api/v1/admin/projects/${ID}/unpublish`).set(asUser)).status).toBe(403);
+    const res = await request(app).post(`/api/v1/admin/projects/${ID}/unpublish`).set(asAdmin);
+    expect(res.status).toBe(200);
+    expect(res.body.data.published).toBe(false);
+    expect(unpublish).toHaveBeenCalledTimes(1);
+  });
+});

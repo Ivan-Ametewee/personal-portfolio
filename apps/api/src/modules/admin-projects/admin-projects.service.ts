@@ -28,6 +28,8 @@ export interface AdminProjectService {
   update(id: string, input: UpdateProjectInput): Promise<AdminProjectDto>;
   /** Makes the project publicly visible after checking required public content. */
   publish(id: string): Promise<AdminProjectDto>;
+  /** Hides the project from public endpoints; administrators can still manage it. */
+  unpublish(id: string): Promise<AdminProjectDto>;
   delete(id: string): Promise<void>;
   getById(id: string): Promise<AdminProjectDto>;
   list(query: ListAdminProjectsQuery): Promise<Required<Collection<AdminProjectListItemDto>>>;
@@ -125,6 +127,14 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
         if (issues.length) throw AppError.validation(issues, 'The project is not ready to be published.');
         if (current.published) return toAdminProjectDto(current);
         return write(() => repository.update(id, { published: true, publishedAt: now() }));
+      });
+    },
+
+    async unpublish(id) {
+      return withDatabaseErrors(async () => {
+        const current = await findOrThrow(id);
+        if (!current.published) return toAdminProjectDto(current);
+        return write(() => repository.update(id, { published: false, publishedAt: null }));
       });
     },
 
