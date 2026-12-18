@@ -35,3 +35,10 @@ export function toIsoTimestamp(value: Date | null): string | null {
 export function toStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
+
+/** Parses a validated `YYYY-MM-DD` string into the midnight-UTC Date Prisma expects for DATE columns. */
+export function fromDateOnly(value: string): Date;
+export function fromDateOnly(value: string | null): Date | null;
+export function fromDateOnly(value: string | null): Date | null {
+  return value === null ? null : new Date(`${value}T00:00:00.000Z`);
+}
