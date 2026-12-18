@@ -34,5 +34,75 @@ model ProjectCategory {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  projects Project[]
+
   @@map("project_categories")
+}
+
+enum ProjectStatus {
+  CONCEPT
+  IN_PROGRESS
+  PROTOTYPE
+  COMPLETED
+  MAINTENANCE
+  ARCHIVED
+
+  @@map("project_status")
+}
+
+enum ProjectType {
+  PERSONAL
+  ACADEMIC
+  PROFESSIONAL
+  CLIENT
+  EXPERIMENTAL
+
+  @@map("project_type")
+}
+
+enum DemoType {
+  INTERACTIVE
+  VIDEO
+  SCREENSHOTS
+  NONE
+
+  @@map("demo_type")
+}
+
+model Project {
+  id                    String        @id @default(uuid()) @db.Uuid
+  categoryId            String?       @map("category_id") @db.Uuid
+  title                 String        @db.VarChar(180)
+  slug                  String        @unique @db.VarChar(200)
+  shortDescription      String        @map("short_description") @db.VarChar(400)
+  overview              String        @db.Text
+  problemStatement      String?       @map("problem_statement") @db.Text
+  objectives            Json          @default("[]") @db.JsonB
+  solution              String?       @db.Text
+  contribution          String?       @db.Text
+  architecture          String?       @db.Text
+  implementationDetails String?       @map("implementation_details") @db.Text
+  challenges            Json          @default("[]") @db.JsonB
+  lessonsLearned        Json          @default("[]") @map("lessons_learned") @db.JsonB
+  status                ProjectStatus @default(IN_PROGRESS)
+  projectType           ProjectType   @default(PERSONAL) @map("project_type")
+  demoType              DemoType      @default(NONE) @map("demo_type")
+  demoPath              String?       @map("demo_path") @db.VarChar(300)
+  repositoryUrl         String?       @map("repository_url") @db.Text
+  liveUrl               String?       @map("live_url") @db.Text
+  featured              Boolean       @default(false)
+  published             Boolean       @default(false)
+  displayOrder          Int           @default(0) @map("display_order")
+  startDate             DateTime?     @map("start_date") @db.Date
+  endDate               DateTime?     @map("end_date") @db.Date
+  publishedAt           DateTime?     @map("published_at") @db.Timestamptz(6)
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category ProjectCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([published, featured, displayOrder])
+  @@index([categoryId, published])
+  @@index([createdAt])
+  @@map("projects")
 }
