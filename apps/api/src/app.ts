@@ -7,12 +7,13 @@ import { createCors } from './config/cors.js';
 import type { Env } from './config/env.js';
 import { createLogger, createRequestLogger } from './config/logger.js';
 import { API_V1_PREFIX, createV1Router } from './routes/v1.js';
+import { type AppServices, createDefaultServices } from './services.js';
 
 export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'>;
 
 export const JSON_BODY_LIMIT = '100kb';
 
-export function createApp(config: AppConfig): Express {
+export function createApp(config: AppConfig, services: AppServices = createDefaultServices()): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -22,7 +23,7 @@ export function createApp(config: AppConfig): Express {
   app.use(createCors(config.FRONTEND_URL));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
-  app.use(API_V1_PREFIX, createV1Router());
+  app.use(API_V1_PREFIX, createV1Router(services));
 
   app.use(notFound);
   app.use(errorHandler);

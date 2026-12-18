@@ -6,8 +6,10 @@ export interface ProfileRepository {
   findPrimary(): Promise<Profile | null>;
 }
 
-export function createProfileRepository(prisma: Pick<PrismaClient, 'profile'> = getPrisma()): ProfileRepository {
+/** `prisma` is resolved per query so building the app never requires a database. */
+export function createProfileRepository(prisma?: Pick<PrismaClient, 'profile'>): ProfileRepository {
+  const db = () => prisma ?? getPrisma();
   return {
-    findPrimary: () => prisma.profile.findFirst({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }),
+    findPrimary: () => db().profile.findFirst({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }),
   };
 }
