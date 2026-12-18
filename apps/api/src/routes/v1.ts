@@ -6,6 +6,7 @@ import { createProjectsRouter } from '../modules/projects/projects.routes.js';
 import { createTechnologiesRouter } from '../modules/technologies/technologies.routes.js';
 import { createExperienceRouter } from '../modules/experience/experience.routes.js';
 import { createEducationRouter } from '../modules/education/education.routes.js';
+import { createSkillCategoriesRouter, createSkillsRouter } from '../modules/skills/skills.routes.js';
 import type { AppServices } from '../services.js';
 
 /** The single place the API version prefix is defined. */
@@ -21,5 +22,7 @@ export function createV1Router(services: AppServices): Router {
   router.use('/technologies', createTechnologiesRouter(services.technologies));
   router.use('/experience', createExperienceRouter(services.experience));
   router.use('/education', createEducationRouter(services.education));
+  router.use('/skills', createSkillsRouter(services.skills));
+  router.use('/skill-categories', createSkillCategoriesRouter(services.skills));
   return router;
 }
