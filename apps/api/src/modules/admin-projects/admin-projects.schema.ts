@@ -1,24 +1,8 @@
 import { dateOnlySchema, slugSchema, urlSchema, uuidSchema } from '@portfolio/validation';
 import { z } from 'zod';
+import { displayOrderSchema, NON_EMPTY_MESSAGE, nonEmpty, optionalText, requiredText, textList } from '../../common/validation/fields.js';
 import { DemoType, ProjectStatus, ProjectType } from '../../generated/prisma/enums.js';
 import { listProjectsQuerySchema } from '../projects/projects.schema.js';
-
-const requiredText = (max?: number) => {
-  const s = z.string().trim().min(1, 'This field is required.');
-  return max ? s.max(max, `Must be at most ${max} characters.`) : s;
-};
-
-/** Optional, nullable long text; blank strings are stored as null. */
-const optionalText = (max = 20_000) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Must be at most ${max} characters.`)
-    .transform((v) => (v === '' ? null : v))
-    .nullable()
-    .optional();
-
-const textList = z.array(requiredText(1000)).max(50);
 
 const featureSchema = z.strictObject({
   title: requiredText(180),
@@ -49,7 +33,7 @@ const projectFields = {
   liveUrl: urlSchema.nullable(),
   featured: z.boolean(),
   published: z.boolean(),
-  displayOrder: z.number().int().min(0),
+  displayOrder: displayOrderSchema,
   startDate: dateOnlySchema.nullable(),
   endDate: dateOnlySchema.nullable(),
   technologyIds: z
@@ -99,7 +83,7 @@ export const updateProjectSchema = withRules(
     .strictObject(projectFields)
     .omit({ published: true })
     .partial()
-    .refine((v) => Object.keys(v).length > 0, 'Provide at least one field to update.'),
+    .refine(nonEmpty, NON_EMPTY_MESSAGE),
 );
 
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;

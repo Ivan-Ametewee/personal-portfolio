@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ok } from '../../common/responses/api-response.js';
 import type { AppServices } from '../../services.js';
+import { createAdminExperienceRouter } from '../admin-experience/admin-experience.routes.js';
 import { createAdminProjectsRouter } from '../admin-projects/admin-projects.routes.js';
 import type { AdminContext } from './admin.service.js';
 
@@ -12,7 +13,7 @@ export interface AdminMeDto {
 }
 
 /** Routes mounted behind `adminGuard`; `req.admin` is always set here. */
-export function createAdminRouter(services: Pick<AppServices, 'adminProjects'>): Router {
+export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 'adminExperience'>): Router {
   const router = Router();
   router.get('/me', (req, res) => {
     const { id, email, role } = req.admin!;
@@ -20,5 +21,6 @@ export function createAdminRouter(services: Pick<AppServices, 'adminProjects'>):
     res.json(ok<AdminMeDto>({ id, email, role, active: true }));
   });
   router.use('/projects', createAdminProjectsRouter(services.adminProjects));
+  router.use('/experience', createAdminExperienceRouter(services.adminExperience));
   return router;
 }
