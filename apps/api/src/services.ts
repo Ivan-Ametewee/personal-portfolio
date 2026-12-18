@@ -1,5 +1,10 @@
 import type { Env } from './config/env.js';
 import { lazySupabaseServerClient } from './integrations/supabase/supabase.client.js';
+import { createAdminContactMessageRepository } from './modules/admin-contact-messages/admin-contact-messages.repository.js';
+import {
+  type AdminContactMessageService,
+  createAdminContactMessageService,
+} from './modules/admin-contact-messages/admin-contact-messages.service.js';
 import { createAdminEducationRepository } from './modules/admin-education/admin-education.repository.js';
 import { type AdminEducationService, createAdminEducationService } from './modules/admin-education/admin-education.service.js';
 import { createAdminExperienceRepository } from './modules/admin-experience/admin-experience.repository.js';
@@ -47,6 +52,7 @@ export interface AppServices {
   adminEducation: AdminEducationService;
   adminSkills: AdminSkillService;
   adminTechnologies: AdminTechnologyService;
+  adminContactMessages: AdminContactMessageService;
   health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
@@ -70,6 +76,7 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_
     adminEducation: createAdminEducationService(createAdminEducationRepository()),
     adminSkills: createAdminSkillService(createAdminSkillRepository()),
     adminTechnologies: createAdminTechnologyService(createAdminTechnologyRepository()),
+    adminContactMessages: createAdminContactMessageService(createAdminContactMessageRepository()),
     health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
