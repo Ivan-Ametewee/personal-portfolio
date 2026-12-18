@@ -7,6 +7,8 @@ import {
   createProjectSchema,
   type ListAdminProjectsQuery,
   listAdminProjectsQuerySchema,
+  type UpdateProjectInput,
+  updateProjectSchema,
 } from './admin-projects.schema.js';
 import type { AdminProjectService } from './admin-projects.service.js';
 
@@ -22,6 +24,10 @@ export function createAdminProjectsRouter(service: AdminProjectService): Router 
   });
   router.post('/', validateRequest({ body: createProjectSchema }), async (req, res) => {
     res.status(201).json(ok(await service.create(req.validated.body as CreateProjectInput)));
+  });
+  router.patch('/:id', validateRequest({ params: idParamsSchema, body: updateProjectSchema }), async (req, res) => {
+    const { id } = req.validated.params as { id: string };
+    res.json(ok(await service.update(id, req.validated.body as UpdateProjectInput)));
   });
   return router;
 }

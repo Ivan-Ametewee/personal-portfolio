@@ -98,3 +98,39 @@ describe('GET /api/v1/admin/projects/:id', () => {
     expect((await request(app).get(`/api/v1/admin/projects/${ID}`).set(asUser)).status).toBe(403);
   });
 });
+
+describe('PATCH /api/v1/admin/projects/:id', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('updates a project and returns the admin representation', async () => {
+    const update = vi.fn(async () => ({ id: ID, shortDescription: 'Updated.', featured: true }));
+    const { app } = setup({ update });
+    const res = await request(app).patch(`/api/v1/admin/projects/${ID}`).set(asAdmin).send({ shortDescription: 'Updated.', featured: true });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ id: ID, shortDescription: 'Updated.', featured: true });
+    expect(update).toHaveBeenCalledWith(ID, { shortDescription: 'Updated.', featured: true });
+  });
+
+  it.each([
+    ['an empty body', {}],
+    ['published (use publish endpoints)', { published: true }],
+    ['an invalid field', { slug: 'Bad Slug' }],
+  ])('returns the standard 400 error for %s', async (_label, body) => {
+    const update = vi.fn();
+    const { app } = setup({ update });
+    const res = await request(app).patch(`/api/v1/admin/projects/${ID}`).set(asAdmin).send(body);
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR', requestId: expect.any(String) } });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('surfaces service errors such as slug conflicts', async () => {
+    const { app } = setup({ update: async () => Promise.reject(AppError.conflict('A project with this slug already exists.')) });
+    expect((await request(app).patch(`/api/v1/admin/projects/${ID}`).set(asAdmin).send({ slug: 'taken' })).status).toBe(409);
+  });
+
+  it('requires an administrator', async () => {
+    const { app } = setup({ update: vi.fn() });
+    expect((await request(app).patch(`/api/v1/admin/projects/${ID}`).send({ title: 'X' })).status).toBe(401);
+  });
+});
