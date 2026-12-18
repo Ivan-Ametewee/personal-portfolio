@@ -1,0 +1,10 @@
+// Database schema — see docs/architecture/database-schema.md
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
