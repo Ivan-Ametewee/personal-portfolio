@@ -9,6 +9,10 @@ const envSchema = z.object({
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   FRONTEND_URL: z.url(),
+  /** Number of reverse-proxy hops to trust for client IPs (0 when exposed directly). */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(5),
+  CONTACT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(15 * 60 * 1000),
 });
 
 export type Env = z.infer<typeof envSchema>;

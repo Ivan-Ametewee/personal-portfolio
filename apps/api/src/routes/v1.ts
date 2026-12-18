@@ -8,13 +8,15 @@ import { createExperienceRouter } from '../modules/experience/experience.routes.
 import { createEducationRouter } from '../modules/education/education.routes.js';
 import { createSkillCategoriesRouter, createSkillsRouter } from '../modules/skills/skills.routes.js';
 import { createContactMessagesRouter } from '../modules/contact-messages/contact-messages.routes.js';
+import type { AppConfig } from '../app.js';
+import { createRateLimit } from '../common/middleware/rate-limit.js';
 import type { AppServices } from '../services.js';
 
 /** The single place the API version prefix is defined. */
 export const API_V1_PREFIX = '/api/v1';
 
 /** Aggregates all v1 module routers. Modules declare paths relative to the prefix. */
-export function createV1Router(services: AppServices): Router {
+export function createV1Router(services: AppServices, config: AppConfig): Router {
   const router = Router();
   router.use('/health', createHealthRouter());
   router.use('/profile', createProfileRouter(services.profile));
@@ -25,6 +27,15 @@ export function createV1Router(services: AppServices): Router {
   router.use('/education', createEducationRouter(services.education));
   router.use('/skills', createSkillsRouter(services.skills));
   router.use('/skill-categories', createSkillCategoriesRouter(services.skills));
-  router.use('/contact-messages', createContactMessagesRouter(services.contactMessages));
+  router.use(
+    '/contact-messages',
+    createContactMessagesRouter(
+      services.contactMessages,
+      createRateLimit({
+        max: config.CONTACT_RATE_LIMIT_MAX ?? 5,
+        windowMs: config.CONTACT_RATE_LIMIT_WINDOW_MS ?? 15 * 60 * 1000,
+      }),
+    ),
+  );
   return router;
 }

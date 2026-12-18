@@ -9,7 +9,8 @@ import { createLogger, createRequestLogger } from './config/logger.js';
 import { API_V1_PREFIX, createV1Router } from './routes/v1.js';
 import type { AppServices } from './services.js';
 
-export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'>;
+export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'> &
+  Partial<Pick<Env, 'TRUST_PROXY' | 'CONTACT_RATE_LIMIT_MAX' | 'CONTACT_RATE_LIMIT_WINDOW_MS'>>;
 
 export const JSON_BODY_LIMIT = '100kb';
 
@@ -17,13 +18,14 @@ export function createApp(config: AppConfig, services: AppServices): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', config.TRUST_PROXY ?? 0);
   app.use(requestId);
   app.use(createRequestLogger(createLogger(config.NODE_ENV)));
   app.use(helmet());
   app.use(createCors(config.FRONTEND_URL));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
-  app.use(API_V1_PREFIX, createV1Router(services));
+  app.use(API_V1_PREFIX, createV1Router(services, config));
 
   app.use(notFound);
   app.use(errorHandler);

@@ -37,3 +37,29 @@ describe('POST /api/v1/contact-messages', () => {
     expect(create).not.toHaveBeenCalled();
   });
 });
+
+describe('contact submission rate limiting', () => {
+  it('returns 429 in the standard error format once the configurable limit is exceeded', async () => {
+    const create = vi.fn(async () => ({ id: 'a3bb189e-8bf9-3888-9912-ace4e6543002' }));
+    const app = createTestApp(
+      { contactMessages: createContactMessageService({ create }) },
+      { CONTACT_RATE_LIMIT_MAX: 2, CONTACT_RATE_LIMIT_WINDOW_MS: 60_000 },
+    );
+    const send = () => request(app).post('/api/v1/contact-messages').send(valid);
+
+    expect((await send()).status).toBe(201);
+    const second = await send();
+    expect(second.status).toBe(201);
+    expect(second.headers['ratelimit-policy']).toBeDefined();
+
+    const blocked = await send();
+    expect(blocked.status).toBe(429);
+    expect(blocked.body).toMatchObject({ success: false, error: { code: 'RATE_LIMIT_EXCEEDED', requestId: expect.any(String) } });
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not limit other endpoints', async () => {
+    const app = createTestApp({}, { CONTACT_RATE_LIMIT_MAX: 1 });
+    for (let i = 0; i < 3; i++) expect((await request(app).get('/api/v1/health')).status).toBe(200);
+  });
+});
