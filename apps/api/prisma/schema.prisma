@@ -10,17 +10,18 @@ datasource db {
 }
 
 model Profile {
-  id          String   @id @default(uuid()) @db.Uuid
-  fullName    String   @map("full_name") @db.VarChar(160)
-  headline    String   @db.VarChar(240)
-  biography   String?  @db.Text
-  email       String?  @db.VarChar(320)
-  location    String?  @db.VarChar(160)
-  githubUrl   String?  @map("github_url") @db.Text
-  linkedinUrl String?  @map("linkedin_url") @db.Text
-  websiteUrl  String?  @map("website_url") @db.Text
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id          String       @id @default(uuid()) @db.Uuid
+  fullName    String       @map("full_name") @db.VarChar(160)
+  headline    String       @db.VarChar(240)
+  biography   String?      @db.Text
+  email       String?      @db.VarChar(320)
+  location    String?      @db.VarChar(160)
+  githubUrl   String?      @map("github_url") @db.Text
+  linkedinUrl String?      @map("linkedin_url") @db.Text
+  websiteUrl  String?      @map("website_url") @db.Text
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  experiences Experience[]
 
   @@map("profiles")
 }
@@ -169,4 +170,40 @@ model ProjectTechnology {
   @@id([projectId, technologyId])
   @@index([technologyId])
   @@map("project_technologies")
+}
+
+enum EmploymentType {
+  EMPLOYMENT
+  INTERNSHIP
+  NATIONAL_SERVICE
+  CONTRACT
+  OTHER
+
+  @@map("employment_type")
+}
+
+model Experience {
+  id               String         @id @default(uuid()) @db.Uuid
+  profileId        String         @map("profile_id") @db.Uuid
+  organization     String         @db.VarChar(180)
+  position         String         @db.VarChar(180)
+  employmentType   EmploymentType @map("employment_type")
+  location         String?        @db.VarChar(160)
+  description      String?        @db.Text
+  responsibilities Json           @default("[]") @db.JsonB
+  achievements     Json           @default("[]") @db.JsonB
+  technologies     Json           @default("[]") @db.JsonB
+  startDate        DateTime       @map("start_date") @db.Date
+  endDate          DateTime?      @map("end_date") @db.Date
+  currentlyWorking Boolean        @default(false) @map("currently_working")
+  displayOrder     Int            @default(0) @map("display_order")
+  published        Boolean        @default(true)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, published, displayOrder])
+  @@index([startDate])
+  @@map("experiences")
 }
