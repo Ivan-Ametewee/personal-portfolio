@@ -27,6 +27,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   let body: ErrorResponse['error'];
 
   if (err instanceof AppError) {
+    if (err.statusCode >= 500) req.log?.error({ err }, 'Application error');
     status = err.statusCode;
     body = { code: err.code, message: err.message, details: err.details };
   } else if (isExposedHttpError(err)) {
