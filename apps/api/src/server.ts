@@ -1,7 +1,8 @@
 import { createApp } from './app.js';
+import { loadEnv } from './config/env.js';
 
-const port = Number(process.env.PORT ?? 3000);
+const env = loadEnv();
 
-createApp().listen(port, () => {
-  console.log(`API listening on port ${port}`);
+createApp().listen(env.PORT, () => {
+  console.log(`API listening on port ${env.PORT} (${env.NODE_ENV})`);
 });
