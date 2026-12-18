@@ -6,6 +6,7 @@ import { requestId } from './common/middleware/request-id.js';
 import { createCors } from './config/cors.js';
 import type { Env } from './config/env.js';
 import { createLogger, createRequestLogger } from './config/logger.js';
+import { API_V1_PREFIX, createV1Router } from './routes/v1.js';
 
 export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'>;
 
@@ -20,6 +21,8 @@ export function createApp(config: AppConfig): Express {
   app.use(helmet());
   app.use(createCors(config.FRONTEND_URL));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
+
+  app.use(API_V1_PREFIX, createV1Router());
 
   app.use(notFound);
   app.use(errorHandler);
