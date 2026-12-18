@@ -2,15 +2,24 @@ import { AppError } from '../../common/errors/app-error.js';
 import { withDatabaseErrors } from '../../common/errors/database-error.js';
 import { isUniqueViolation } from '../../common/errors/prisma-errors.js';
 import { fromDateOnly } from '../../common/mapping/serialize.js';
-import { type AdminProjectDto, toAdminProjectDto } from './admin-projects.mapper.js';
+import { decodeCursor, toPage } from '../../common/pagination/cursor.js';
+import type { Collection } from '../../common/responses/api-response.js';
+import { projectCursorSchema } from '../projects/projects.schema.js';
+import {
+  type AdminProjectDto,
+  type AdminProjectListItemDto,
+  toAdminProjectDto,
+  toAdminProjectListItemDto,
+} from './admin-projects.mapper.js';
 import type { AdminProjectRepository, ProjectWriteData } from './admin-projects.repository.js';
-import type { CreateProjectInput } from './admin-projects.schema.js';
+import type { CreateProjectInput, ListAdminProjectsQuery } from './admin-projects.schema.js';
 import { publishViolations } from './publish-rules.js';
 
 export const SLUG_CONFLICT_MESSAGE = 'A project with this slug already exists.';
 
 export interface AdminProjectService {
   create(input: CreateProjectInput): Promise<AdminProjectDto>;
+  list(query: ListAdminProjectsQuery): Promise<Required<Collection<AdminProjectListItemDto>>>;
 }
 
 export function createAdminProjectService(repository: AdminProjectRepository, now = () => new Date()): AdminProjectService {
@@ -55,6 +64,13 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
           throw err;
         }
       });
+    },
+
+    async list({ limit, cursor, ...filters }) {
+      const after = cursor ? decodeCursor(cursor, projectCursorSchema) : undefined;
+      const rows = await withDatabaseErrors(() => repository.findMany(filters, limit, after));
+      const page = toPage(rows, limit, (p) => ({ displayOrder: p.displayOrder, id: p.id }));
+      return { ...page, items: page.items.map(toAdminProjectListItemDto) };
     },
   };
 }

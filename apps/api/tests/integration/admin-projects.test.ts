@@ -7,7 +7,7 @@ import { createTestApp } from '../helpers/test-app.js';
 
 const body = { title: 'Example', slug: 'example', shortDescription: 'Short.', overview: 'Overview.' };
 
-function setup(overrides: Partial<AdminProjectService> = {}) {
+function setup(overrides: Record<string, unknown> = {}) {
   const adminProjects = { create: vi.fn(async () => ({ id: 'p-1', slug: 'example' })), ...overrides } as unknown as AdminProjectService;
   return { app: createTestApp({ auth: fakeAuth, admin: fakeAdmin, adminProjects }), adminProjects };
 }
@@ -41,5 +41,29 @@ describe('POST /api/v1/admin/projects', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.details.map((d: { field: string }) => d.field).sort()).toEqual(['slug', 'title']);
     expect(adminProjects.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('GET /api/v1/admin/projects', () => {
+  const page = { items: [{ id: 'p-1', published: false }], nextCursor: null };
+
+  it('returns published and unpublished projects to administrators with filters', async () => {
+    const list = vi.fn(async () => page);
+    const { app } = setup({ list });
+    const res = await request(app).get('/api/v1/admin/projects?published=false&status=ARCHIVED&limit=5').set(asAdmin);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual(page);
+    expect(list).toHaveBeenCalledWith({ published: false, status: 'ARCHIVED', limit: 5 });
+  });
+
+  it('rejects invalid filters', async () => {
+    const { app } = setup({ list: vi.fn() });
+    expect((await request(app).get('/api/v1/admin/projects?published=maybe').set(asAdmin)).status).toBe(400);
+  });
+
+  it('is not accessible to public visitors or non-admins', async () => {
+    const { app } = setup({ list: vi.fn(async () => page) });
+    expect((await request(app).get('/api/v1/admin/projects')).status).toBe(401);
+    expect((await request(app).get('/api/v1/admin/projects').set(asUser)).status).toBe(403);
   });
 });

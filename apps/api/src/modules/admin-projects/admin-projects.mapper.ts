@@ -1,6 +1,6 @@
 import { toDateOnly, toIsoTimestamp, toStringArray } from '../../common/mapping/serialize.js';
 import type { DemoType, ProjectStatus, ProjectType, TechnologyCategory } from '../../generated/prisma/client.js';
-import type { AdminProjectRecord } from './admin-projects.repository.js';
+import type { AdminProjectListRecord, AdminProjectRecord } from './admin-projects.repository.js';
 
 /** Full editable representation for administrators, including publication and audit fields. */
 export interface AdminProjectDto {
@@ -67,6 +67,39 @@ export function toAdminProjectDto(p: AdminProjectRecord): AdminProjectDto {
     features: p.features.map((f) => ({ id: f.id, title: f.title, description: f.description, displayOrder: f.displayOrder })),
     publishedAt: toIsoTimestamp(p.publishedAt),
     createdAt: toIsoTimestamp(p.createdAt),
+    updatedAt: toIsoTimestamp(p.updatedAt),
+  };
+}
+
+/** Row in the administrative project table. */
+export interface AdminProjectListItemDto {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  category: { id: string; name: string; slug: string } | null;
+  status: ProjectStatus;
+  projectType: ProjectType;
+  featured: boolean;
+  published: boolean;
+  displayOrder: number;
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+export function toAdminProjectListItemDto(p: AdminProjectListRecord): AdminProjectListItemDto {
+  return {
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    shortDescription: p.shortDescription,
+    category: p.category ? { id: p.category.id, name: p.category.name, slug: p.category.slug } : null,
+    status: p.status,
+    projectType: p.projectType,
+    featured: p.featured,
+    published: p.published,
+    displayOrder: p.displayOrder,
+    publishedAt: toIsoTimestamp(p.publishedAt),
     updatedAt: toIsoTimestamp(p.updatedAt),
   };
 }

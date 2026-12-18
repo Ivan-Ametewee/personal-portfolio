@@ -1,6 +1,7 @@
 import { dateOnlySchema, slugSchema, urlSchema, uuidSchema } from '@portfolio/validation';
 import { z } from 'zod';
 import { DemoType, ProjectStatus, ProjectType } from '../../generated/prisma/enums.js';
+import { listProjectsQuerySchema } from '../projects/projects.schema.js';
 
 const requiredText = (max?: number) => {
   const s = z.string().trim().min(1, 'This field is required.');
@@ -88,3 +89,15 @@ export const createProjectSchema = withRules(
 );
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
+
+/** GET /admin/projects query: the public filters plus publication state; includes archived projects. */
+export const listAdminProjectsQuerySchema = listProjectsQuerySchema
+  .extend({
+    published: z
+      .enum(['true', 'false'], { message: 'published must be true or false.' })
+      .transform((v) => v === 'true')
+      .optional(),
+  })
+  .strict();
+
+export type ListAdminProjectsQuery = z.infer<typeof listAdminProjectsQuerySchema>;

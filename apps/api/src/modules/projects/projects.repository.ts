@@ -55,10 +55,11 @@ export const PUBLIC_PROJECT_WHERE = {
   status: { not: 'ARCHIVED' },
 } satisfies Prisma.ProjectWhereInput;
 
-const CATALOGUE_ORDER = [{ displayOrder: 'asc' }, { id: 'asc' }] satisfies Prisma.ProjectOrderByWithRelationInput[];
+export const CATALOGUE_ORDER = [{ displayOrder: 'asc' }, { id: 'asc' }] satisfies Prisma.ProjectOrderByWithRelationInput[];
 
-export function buildPublishedWhere(filters: ProjectFilters, cursor?: ProjectCursor): Prisma.ProjectWhereInput {
-  const and: Prisma.ProjectWhereInput[] = [PUBLIC_PROJECT_WHERE];
+/** Filter and keyset-cursor conditions shared by the public and administrative listings. */
+export function projectListConditions(filters: ProjectFilters, cursor?: ProjectCursor): Prisma.ProjectWhereInput[] {
+  const and: Prisma.ProjectWhereInput[] = [];
   if (filters.category) and.push({ category: { slug: filters.category } });
   if (filters.featured !== undefined) and.push({ featured: filters.featured });
   if (filters.status) and.push({ status: filters.status });
@@ -76,7 +77,11 @@ export function buildPublishedWhere(filters: ProjectFilters, cursor?: ProjectCur
       OR: [{ displayOrder: { gt: cursor.displayOrder } }, { displayOrder: cursor.displayOrder, id: { gt: cursor.id } }],
     });
   }
-  return { AND: and };
+  return and;
+}
+
+export function buildPublishedWhere(filters: ProjectFilters, cursor?: ProjectCursor): Prisma.ProjectWhereInput {
+  return { AND: [PUBLIC_PROJECT_WHERE, ...projectListConditions(filters, cursor)] };
 }
 
 /** `prisma` is resolved per query so building the app never requires a database. */

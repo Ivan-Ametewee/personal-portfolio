@@ -64,3 +64,15 @@ describe('project repository', () => {
     expect(findFirst.mock.calls[0]![0].where).toEqual({ AND: [PUBLIC_PROJECT_WHERE, { slug: 'regipay' }] });
   });
 });
+
+describe('admin project repository: findMany', () => {
+  it('omits the public filter and applies the published filter only when given', async () => {
+    const { createAdminProjectRepository } = await import('../../src/modules/admin-projects/admin-projects.repository.js');
+    const findMany = vi.fn().mockResolvedValue([]);
+    const repo = createAdminProjectRepository({ project: { findMany } } as never);
+    await repo.findMany({}, 10);
+    expect(findMany.mock.calls[0]![0]).toMatchObject({ where: { AND: [] }, take: 11 });
+    await repo.findMany({ published: true, status: 'ARCHIVED' }, 10);
+    expect(findMany.mock.calls[1]![0].where).toEqual({ AND: [{ published: true }, { status: 'ARCHIVED' }] });
+  });
+});

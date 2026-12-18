@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { getPrisma } from '../../integrations/prisma/prisma.client.js';
+import { CATALOGUE_ORDER, type ProjectCursor, type ProjectFilters, projectListConditions } from '../projects/projects.repository.js';
 
 export const adminProjectInclude = {
   category: true,
@@ -8,6 +9,13 @@ export const adminProjectInclude = {
 } satisfies Prisma.ProjectInclude;
 
 export type AdminProjectRecord = Prisma.ProjectGetPayload<{ include: typeof adminProjectInclude }>;
+
+const listInclude = { category: true } satisfies Prisma.ProjectInclude;
+export type AdminProjectListRecord = Prisma.ProjectGetPayload<{ include: typeof listInclude }>;
+
+export interface AdminProjectFilters extends ProjectFilters {
+  published?: boolean;
+}
 
 export type ProjectWriteData = Omit<Prisma.ProjectUncheckedCreateInput, 'technologies' | 'features'> & {
   technologyIds?: string[];
@@ -20,6 +28,8 @@ export interface AdminProjectRepository {
   findExistingTechnologyIds(ids: string[]): Promise<string[]>;
   /** Creates the project with its technology links and features in one atomic write. */
   create(data: ProjectWriteData): Promise<AdminProjectRecord>;
+  /** All projects regardless of publication state; fetches limit + 1 to detect a next page. */
+  findMany(filters: AdminProjectFilters, limit: number, cursor?: ProjectCursor): Promise<AdminProjectListRecord[]>;
 }
 
 export function createAdminProjectRepository(
@@ -38,6 +48,13 @@ export function createAdminProjectRepository(
           features: { create: features.map((f, i) => ({ ...f, displayOrder: f.displayOrder ?? i })) },
         },
         include: adminProjectInclude,
+      }),
+    findMany: ({ published, ...filters }, limit, cursor) =>
+      db().project.findMany({
+        where: { AND: [...(published === undefined ? [] : [{ published }]), ...projectListConditions(filters, cursor)] },
+        include: listInclude,
+        orderBy: CATALOGUE_ORDER,
+        take: limit + 1,
       }),
   };
 }

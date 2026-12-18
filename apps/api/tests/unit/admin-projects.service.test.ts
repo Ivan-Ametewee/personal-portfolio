@@ -15,6 +15,7 @@ function setup(overrides: Partial<AdminProjectRepository> = {}) {
     categoryExists: vi.fn(async () => true),
     findExistingTechnologyIds: vi.fn(async (ids: string[]) => ids),
     create: vi.fn(async () => detailRecord()),
+    findMany: vi.fn(async () => [detailRecord()]),
     ...overrides,
   };
   return { repository, service: createAdminProjectService(repository, () => NOW) };
@@ -74,5 +75,21 @@ describe('admin project service: create', () => {
     const { service, repository } = setup();
     await service.create({ ...minimal, published: true, categoryId: CATEGORY, contribution: 'Built it.' });
     expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ published: true, publishedAt: NOW }));
+  });
+});
+
+describe('admin project service: list', () => {
+  it('passes publication and other filters through and paginates', async () => {
+    const rows = [detailRecord({ id: '00000000-0000-4000-8000-000000000001', displayOrder: 0 }), detailRecord({ id: '00000000-0000-4000-8000-000000000002', displayOrder: 1 })];
+    const { service, repository } = setup({ findMany: vi.fn(async () => rows) });
+    const page = await service.list({ limit: 1, published: false, status: 'ARCHIVED' });
+    expect(repository.findMany).toHaveBeenCalledWith({ published: false, status: 'ARCHIVED' }, 1, undefined);
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]).toMatchObject({ id: rows[0]!.id, published: rows[0]!.published });
+    expect(page.items[0]).not.toHaveProperty('overview');
+    expect(page.nextCursor).toEqual(expect.any(String));
+
+    await service.list({ limit: 1, cursor: page.nextCursor! });
+    expect(repository.findMany).toHaveBeenLastCalledWith({}, 1, { displayOrder: 0, id: rows[0]!.id });
   });
 });
