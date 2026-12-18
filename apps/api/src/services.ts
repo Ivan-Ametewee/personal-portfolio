@@ -1,4 +1,5 @@
 import type { Env } from './config/env.js';
+import { createHealthService, type HealthService } from './modules/health/health.service.js';
 import { createContactMessageRepository } from './modules/contact-messages/contact-messages.repository.js';
 import { createContactMessageService, type ContactMessageService } from './modules/contact-messages/contact-messages.service.js';
 import { createSkillRepository } from './modules/skills/skills.repository.js';
@@ -22,6 +23,7 @@ import { createProjectService, type ProjectService } from './modules/projects/pr
 
 /** Application services injected into routers. Tests can substitute fakes. */
 export interface AppServices {
+  health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
   projectCategories: ProjectCategoryService;
@@ -36,6 +38,7 @@ export interface AppServices {
 export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServices {
   const resolveUrl = createPublicUrlResolver(env.SUPABASE_URL);
   return {
+    health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
     projectCategories: createProjectCategoryService(createProjectCategoryRepository()),

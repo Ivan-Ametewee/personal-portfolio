@@ -18,7 +18,7 @@ export const API_V1_PREFIX = '/api/v1';
 /** Aggregates all v1 module routers. Modules declare paths relative to the prefix. */
 export function createV1Router(services: AppServices, config: AppConfig): Router {
   const router = Router();
-  router.use('/health', createHealthRouter());
+  router.use('/health', createHealthRouter(services.health));
   router.use('/profile', createProfileRouter(services.profile));
   router.use('/projects', createProjectsRouter(services.projects));
   router.use('/project-categories', createProjectCategoriesRouter(services.projectCategories));
