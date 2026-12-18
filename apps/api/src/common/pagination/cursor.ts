@@ -1,23 +1,15 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { AppError } from '../errors/app-error.js';
 import { ErrorCode } from '../errors/error-codes.js';
 import type { Collection } from '../responses/api-response.js';
 
-export const DEFAULT_PAGE_SIZE = 20;
-export const MAX_PAGE_SIZE = 100;
-
-/** `?limit=&cursor=` query parameters (api-specification.md §2.5). */
-export const paginationQuerySchema = z.object({
-  limit: z.coerce
-    .number()
-    .int('Limit must be a whole number.')
-    .min(1, 'Limit must be at least 1.')
-    .max(MAX_PAGE_SIZE, `Limit must be at most ${MAX_PAGE_SIZE}.`)
-    .default(DEFAULT_PAGE_SIZE),
-  cursor: z.string().min(1).max(512).optional(),
-});
-
-export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
+// The query schema is shared with the web app; cursor handling is backend-only.
+export {
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+  type PaginationQuery,
+  paginationQuerySchema,
+} from '@portfolio/validation';
 
 /** Opaque cursor: base64url-encoded JSON of the last item's sort keys. */
 export function encodeCursor(payload: unknown): string {
