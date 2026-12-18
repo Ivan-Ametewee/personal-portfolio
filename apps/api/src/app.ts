@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { errorHandler } from './common/middleware/error-handler.js';
+import { notFound } from './common/middleware/not-found.js';
 import { requestId } from './common/middleware/request-id.js';
 import { createCors } from './config/cors.js';
 import type { Env } from './config/env.js';
@@ -20,6 +21,7 @@ export function createApp(config: AppConfig): Express {
   app.use(createCors(config.FRONTEND_URL));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
+  app.use(notFound);
   app.use(errorHandler);
 
   return app;
