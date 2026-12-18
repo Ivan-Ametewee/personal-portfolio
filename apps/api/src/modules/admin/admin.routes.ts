@@ -17,12 +17,15 @@ export interface AdminMeDto {
 }
 
 /** Routes mounted behind `adminGuard`; `req.admin` is always set here. */
-export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 'adminExperience' | 'adminEducation' | 'adminSkills' | 'adminTechnologies' | 'adminContactMessages'>): Router {
+export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 'adminExperience' | 'adminEducation' | 'adminSkills' | 'adminTechnologies' | 'adminContactMessages' | 'adminDashboard'>): Router {
   const router = Router();
   router.get('/me', (req, res) => {
     const { id, email, role } = req.admin!;
     // Only active administrators pass the guard; no tokens or auth internals are returned.
     res.json(ok<AdminMeDto>({ id, email, role, active: true }));
+  });
+  router.get('/dashboard', async (_req, res) => {
+    res.json(ok(await services.adminDashboard.summary()));
   });
   router.use('/projects', createAdminProjectsRouter(services.adminProjects));
   router.use('/experience', createAdminExperienceRouter(services.adminExperience));

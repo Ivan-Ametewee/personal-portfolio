@@ -5,6 +5,11 @@ import {
   type AdminContactMessageService,
   createAdminContactMessageService,
 } from './modules/admin-contact-messages/admin-contact-messages.service.js';
+import {
+  type AdminDashboardService,
+  createAdminDashboardRepository,
+  createAdminDashboardService,
+} from './modules/admin-dashboard/admin-dashboard.service.js';
 import { createAdminEducationRepository } from './modules/admin-education/admin-education.repository.js';
 import { type AdminEducationService, createAdminEducationService } from './modules/admin-education/admin-education.service.js';
 import { createAdminExperienceRepository } from './modules/admin-experience/admin-experience.repository.js';
@@ -53,6 +58,7 @@ export interface AppServices {
   adminSkills: AdminSkillService;
   adminTechnologies: AdminTechnologyService;
   adminContactMessages: AdminContactMessageService;
+  adminDashboard: AdminDashboardService;
   health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
@@ -77,6 +83,7 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_
     adminSkills: createAdminSkillService(createAdminSkillRepository()),
     adminTechnologies: createAdminTechnologyService(createAdminTechnologyRepository()),
     adminContactMessages: createAdminContactMessageService(createAdminContactMessageRepository()),
+    adminDashboard: createAdminDashboardService(createAdminDashboardRepository()),
     health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
