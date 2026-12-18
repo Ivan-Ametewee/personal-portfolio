@@ -10,19 +10,20 @@ datasource db {
 }
 
 model Profile {
-  id          String       @id @default(uuid()) @db.Uuid
-  fullName    String       @map("full_name") @db.VarChar(160)
-  headline    String       @db.VarChar(240)
-  biography   String?      @db.Text
-  email       String?      @db.VarChar(320)
-  location    String?      @db.VarChar(160)
-  githubUrl   String?      @map("github_url") @db.Text
-  linkedinUrl String?      @map("linkedin_url") @db.Text
-  websiteUrl  String?      @map("website_url") @db.Text
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  experiences Experience[]
-  education   Education[]
+  id              String           @id @default(uuid()) @db.Uuid
+  fullName        String           @map("full_name") @db.VarChar(160)
+  headline        String           @db.VarChar(240)
+  biography       String?          @db.Text
+  email           String?          @db.VarChar(320)
+  location        String?          @db.VarChar(160)
+  githubUrl       String?          @map("github_url") @db.Text
+  linkedinUrl     String?          @map("linkedin_url") @db.Text
+  websiteUrl      String?          @map("website_url") @db.Text
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  experiences     Experience[]
+  education       Education[]
+  contactMessages ContactMessage[]
 
   @@map("profiles")
 }
@@ -268,4 +269,33 @@ model Skill {
   @@unique([categoryId, name])
   @@index([categoryId, published, displayOrder])
   @@map("skills")
+}
+
+enum ContactMessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+  SPAM
+
+  @@map("contact_message_status")
+}
+
+model ContactMessage {
+  id        String               @id @default(uuid()) @db.Uuid
+  profileId String?              @map("profile_id") @db.Uuid
+  fullName  String               @map("full_name") @db.VarChar(160)
+  email     String               @db.VarChar(320)
+  subject   String               @db.VarChar(200)
+  message   String               @db.Text
+  status    ContactMessageStatus @default(UNREAD)
+  source    String?              @db.VarChar(80)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("contact_messages")
 }
