@@ -67,3 +67,34 @@ describe('GET /api/v1/admin/projects', () => {
     expect((await request(app).get('/api/v1/admin/projects').set(asUser)).status).toBe(403);
   });
 });
+
+describe('GET /api/v1/admin/projects/:id', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('returns the project by UUID to an administrator', async () => {
+    const getById = vi.fn(async () => ({ id: ID, published: false }));
+    const { app } = setup({ getById });
+    const res = await request(app).get(`/api/v1/admin/projects/${ID}`).set(asAdmin);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ id: ID, published: false });
+    expect(getById).toHaveBeenCalledWith(ID);
+  });
+
+  it('returns 400 for an invalid UUID before querying', async () => {
+    const getById = vi.fn();
+    const { app } = setup({ getById });
+    const res = await request(app).get('/api/v1/admin/projects/not-a-uuid').set(asAdmin);
+    expect(res.status).toBe(400);
+    expect(getById).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 for an unknown project', async () => {
+    const { app } = setup({ getById: async () => Promise.reject(AppError.notFound('Project not found.')) });
+    expect((await request(app).get(`/api/v1/admin/projects/${ID}`).set(asAdmin)).status).toBe(404);
+  });
+
+  it('requires an administrator', async () => {
+    const { app } = setup({ getById: vi.fn() });
+    expect((await request(app).get(`/api/v1/admin/projects/${ID}`).set(asUser)).status).toBe(403);
+  });
+});

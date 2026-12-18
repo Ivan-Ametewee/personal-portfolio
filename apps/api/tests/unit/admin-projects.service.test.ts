@@ -16,6 +16,7 @@ function setup(overrides: Partial<AdminProjectRepository> = {}) {
     findExistingTechnologyIds: vi.fn(async (ids: string[]) => ids),
     create: vi.fn(async () => detailRecord()),
     findMany: vi.fn(async () => [detailRecord()]),
+    findById: vi.fn(async () => detailRecord()),
     ...overrides,
   };
   return { repository, service: createAdminProjectService(repository, () => NOW) };
@@ -91,5 +92,19 @@ describe('admin project service: list', () => {
 
     await service.list({ limit: 1, cursor: page.nextCursor! });
     expect(repository.findMany).toHaveBeenLastCalledWith({}, 1, { displayOrder: 0, id: rows[0]!.id });
+  });
+});
+
+describe('admin project service: getById', () => {
+  it('returns the full admin representation, including unpublished projects', async () => {
+    const { service, repository } = setup({ findById: vi.fn(async () => detailRecord({ published: false })) });
+    const dto = await service.getById(CATEGORY);
+    expect(repository.findById).toHaveBeenCalledWith(CATEGORY);
+    expect(dto).toMatchObject({ published: false, overview: detailRecord().overview });
+  });
+
+  it('throws 404 for an unknown project', async () => {
+    const { service } = setup({ findById: async () => null });
+    await expect(service.getById(CATEGORY)).rejects.toMatchObject({ statusCode: 404, message: 'Project not found.' });
   });
 });

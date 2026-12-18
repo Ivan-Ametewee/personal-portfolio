@@ -28,6 +28,7 @@ export interface AdminProjectRepository {
   findExistingTechnologyIds(ids: string[]): Promise<string[]>;
   /** Creates the project with its technology links and features in one atomic write. */
   create(data: ProjectWriteData): Promise<AdminProjectRecord>;
+  findById(id: string): Promise<AdminProjectRecord | null>;
   /** All projects regardless of publication state; fetches limit + 1 to detect a next page. */
   findMany(filters: AdminProjectFilters, limit: number, cursor?: ProjectCursor): Promise<AdminProjectListRecord[]>;
 }
@@ -49,6 +50,7 @@ export function createAdminProjectRepository(
         },
         include: adminProjectInclude,
       }),
+    findById: (id) => db().project.findUnique({ where: { id }, include: adminProjectInclude }),
     findMany: ({ published, ...filters }, limit, cursor) =>
       db().project.findMany({
         where: { AND: [...(published === undefined ? [] : [{ published }]), ...projectListConditions(filters, cursor)] },

@@ -15,10 +15,12 @@ import type { AdminProjectRepository, ProjectWriteData } from './admin-projects.
 import type { CreateProjectInput, ListAdminProjectsQuery } from './admin-projects.schema.js';
 import { publishViolations } from './publish-rules.js';
 
+export const PROJECT_NOT_FOUND_MESSAGE = 'Project not found.';
 export const SLUG_CONFLICT_MESSAGE = 'A project with this slug already exists.';
 
 export interface AdminProjectService {
   create(input: CreateProjectInput): Promise<AdminProjectDto>;
+  getById(id: string): Promise<AdminProjectDto>;
   list(query: ListAdminProjectsQuery): Promise<Required<Collection<AdminProjectListItemDto>>>;
 }
 
@@ -64,6 +66,12 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
           throw err;
         }
       });
+    },
+
+    async getById(id) {
+      const project = await withDatabaseErrors(() => repository.findById(id));
+      if (!project) throw AppError.notFound(PROJECT_NOT_FOUND_MESSAGE);
+      return toAdminProjectDto(project);
     },
 
     async list({ limit, cursor, ...filters }) {
