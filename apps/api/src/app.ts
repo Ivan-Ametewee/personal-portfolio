@@ -1,6 +1,23 @@
 import express, { type Express } from 'express';
+import helmet from 'helmet';
+import { requestId } from './common/middleware/request-id.js';
+import { createCors } from './config/cors.js';
+import type { Env } from './config/env.js';
+import { createLogger, createRequestLogger } from './config/logger.js';
 
-export function createApp(): Express {
+export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'>;
+
+export const JSON_BODY_LIMIT = '100kb';
+
+export function createApp(config: AppConfig): Express {
   const app = express();
+
+  app.disable('x-powered-by');
+  app.use(requestId);
+  app.use(createRequestLogger(createLogger(config.NODE_ENV)));
+  app.use(helmet());
+  app.use(createCors(config.FRONTEND_URL));
+  app.use(express.json({ limit: JSON_BODY_LIMIT }));
+
   return app;
 }

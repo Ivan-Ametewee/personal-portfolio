@@ -3,6 +3,6 @@ import { loadEnv } from './config/env.js';
 
 const env = loadEnv();
 
-createApp().listen(env.PORT, () => {
+createApp(env).listen(env.PORT, () => {
   console.log(`API listening on port ${env.PORT} (${env.NODE_ENV})`);
 });
