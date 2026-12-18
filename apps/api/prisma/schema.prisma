@@ -105,6 +105,7 @@ model Project {
   category     ProjectCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   features     ProjectFeature[]
   technologies ProjectTechnology[]
+  mediaAssets  MediaAsset[]
 
   @@index([published, featured, displayOrder])
   @@index([categoryId, published])
@@ -298,4 +299,45 @@ model ContactMessage {
   @@index([status, createdAt])
   @@index([createdAt])
   @@map("contact_messages")
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  OTHER
+
+  @@map("media_type")
+}
+
+enum MediaVisibility {
+  PUBLIC
+  PRIVATE
+
+  @@map("media_visibility")
+}
+
+model MediaAsset {
+  id           String          @id @default(uuid()) @db.Uuid
+  projectId    String?         @map("project_id") @db.Uuid
+  bucket       String          @db.VarChar(100)
+  storagePath  String          @map("storage_path") @db.Text
+  fileName     String          @map("file_name") @db.VarChar(255)
+  mimeType     String          @map("mime_type") @db.VarChar(120)
+  fileSize     BigInt          @map("file_size")
+  altText      String?         @map("alt_text") @db.VarChar(300)
+  caption      String?         @db.VarChar(500)
+  mediaType    MediaType       @map("media_type")
+  visibility   MediaVisibility @default(PUBLIC)
+  displayOrder Int             @default(0) @map("display_order")
+  uploadedBy   String?         @map("uploaded_by") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@unique([bucket, storagePath])
+  @@index([projectId, displayOrder])
+  @@index([visibility, mediaType])
+  @@map("media_assets")
 }
