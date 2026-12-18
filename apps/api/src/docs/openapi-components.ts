@@ -1,7 +1,32 @@
 import { ErrorCode } from '../common/errors/error-codes.js';
+import {
+  ContactMessageStatus,
+  DemoType,
+  EmploymentType,
+  MediaType,
+  MediaVisibility,
+  ProficiencyLevel,
+  ProjectStatus,
+  ProjectType,
+  TechnologyCategory,
+} from '../generated/prisma/enums.js';
 import { jsonResponse, ref } from './openapi-helpers.js';
 
 const nullable = (type: string, extra: Record<string, unknown> = {}) => ({ type: [type, 'null'], ...extra });
+const str = { type: 'string' };
+const uuid = { type: 'string', format: 'uuid' };
+const int = { type: 'integer' };
+const bool = { type: 'boolean' };
+const timestamp = { type: 'string', format: 'date-time' };
+const strings = { type: 'array', items: str };
+const enumOf = (values: Record<string, string>) => ({ type: 'string', enum: Object.values(values) });
+const obj = (properties: Record<string, unknown>, optional: string[] = []) => ({
+  type: 'object',
+  required: Object.keys(properties).filter((k) => !optional.includes(k)),
+  properties,
+});
+const nullableObj = (properties: Record<string, unknown>) => ({ oneOf: [obj(properties), { type: 'null' }] });
+const image = { url: { type: 'string', format: 'uri' }, altText: nullable('string') };
 
 /** Response schemas mirroring the DTO mappers. Request schemas come from Zod (see openapi-helpers). */
 export const schemas: Record<string, Record<string, unknown>> = {
@@ -31,7 +56,109 @@ export const schemas: Record<string, Record<string, unknown>> = {
   },
   DateOnly: { type: 'string', format: 'date', example: '2026-01-01' },
   NullableDateOnly: nullable('string', { format: 'date' }),
+  ...publicSchemas(),
 };
+
+export const enums = { ContactMessageStatus, DemoType, EmploymentType, MediaType, MediaVisibility, ProficiencyLevel, ProjectStatus, ProjectType, TechnologyCategory };
+
+function publicSchemas(): Record<string, Record<string, unknown>> {
+  return {
+    Profile: obj({
+      id: uuid,
+      fullName: str,
+      headline: str,
+      biography: nullable('string'),
+      location: nullable('string'),
+      email: nullable('string', { format: 'email' }),
+      profileImage: nullableObj(image),
+      socialLinks: obj({ github: nullable('string'), linkedin: nullable('string'), website: nullable('string') }),
+    }),
+    ProjectSummary: obj({
+      id: uuid,
+      title: str,
+      slug: str,
+      shortDescription: str,
+      category: nullableObj({ name: str, slug: str }),
+      status: enumOf(ProjectStatus),
+      featured: bool,
+      coverImage: nullableObj(image),
+      technologies: { type: 'array', items: obj({ name: str, slug: str }) },
+      startDate: ref('NullableDateOnly'),
+      endDate: ref('NullableDateOnly'),
+    }),
+    ProjectDetail: obj({
+      id: uuid,
+      title: str,
+      slug: str,
+      shortDescription: str,
+      category: nullableObj({ name: str, slug: str }),
+      status: enumOf(ProjectStatus),
+      featured: bool,
+      startDate: ref('NullableDateOnly'),
+      endDate: ref('NullableDateOnly'),
+      overview: str,
+      problemStatement: nullable('string'),
+      objectives: strings,
+      solution: nullable('string'),
+      contribution: nullable('string'),
+      architecture: nullable('string'),
+      implementationDetails: nullable('string'),
+      challenges: strings,
+      lessonsLearned: strings,
+      projectType: enumOf(ProjectType),
+      technologies: { type: 'array', items: obj({ name: str, slug: str, category: enumOf(TechnologyCategory) }) },
+      features: { type: 'array', items: obj({ title: str, description: str, displayOrder: int }) },
+      media: { type: 'array', items: obj({ ...image, caption: nullable('string') }) },
+      demo: nullableObj({
+        enabled: { const: true },
+        type: { type: 'string', enum: Object.values(DemoType).filter((d) => d !== 'NONE') },
+        path: nullable('string'),
+      }),
+      repositoryUrl: nullable('string'),
+      liveUrl: nullable('string'),
+      publishedAt: nullable('string', { format: 'date-time' }),
+    }),
+    ProjectCategory: obj({ id: uuid, name: str, slug: str, description: nullable('string') }),
+    Technology: obj({ id: uuid, name: str, slug: str, category: enumOf(TechnologyCategory) }),
+    Experience: obj({
+      id: uuid,
+      organization: str,
+      position: str,
+      employmentType: enumOf(EmploymentType),
+      location: nullable('string'),
+      description: nullable('string'),
+      responsibilities: strings,
+      achievements: strings,
+      technologies: strings,
+      startDate: ref('DateOnly'),
+      endDate: ref('NullableDateOnly'),
+      current: bool,
+    }),
+    Education: obj({
+      id: uuid,
+      institution: str,
+      qualification: str,
+      specialization: nullable('string'),
+      grade: nullable('string'),
+      startDate: ref('NullableDateOnly'),
+      endDate: ref('NullableDateOnly'),
+      description: nullable('string'),
+    }),
+    SkillItem: obj({
+      id: uuid,
+      name: str,
+      description: nullable('string'),
+      proficiencyLevel: { ...enumOf(ProficiencyLevel), description: 'Experience classification, not a certification or percentage.' },
+    }),
+    Skill: {
+      allOf: [ref('SkillItem'), obj({ category: obj({ id: uuid, name: str }) })],
+    },
+    SkillCategory: obj({ id: uuid, name: str, description: nullable('string'), skills: { type: 'array', items: ref('SkillItem') } }),
+    ContactMessageReceipt: obj({ id: uuid, status: { const: 'RECEIVED' }, message: { const: 'Your message has been received.' } }),
+  };
+}
+
+export const primitives = { str, uuid, int, bool, timestamp, strings, enumOf, obj, nullableObj, nullable, image };
 
 const error = (description: string) => jsonResponse(description, ref('ErrorResponse'));
 
