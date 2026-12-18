@@ -7,13 +7,13 @@ import { createCors } from './config/cors.js';
 import type { Env } from './config/env.js';
 import { createLogger, createRequestLogger } from './config/logger.js';
 import { API_V1_PREFIX, createV1Router } from './routes/v1.js';
-import { type AppServices, createDefaultServices } from './services.js';
+import type { AppServices } from './services.js';
 
 export type AppConfig = Pick<Env, 'NODE_ENV' | 'FRONTEND_URL'>;
 
 export const JSON_BODY_LIMIT = '100kb';
 
-export function createApp(config: AppConfig, services: AppServices = createDefaultServices()): Express {
+export function createApp(config: AppConfig, services: AppServices): Express {
   const app = express();
 
   app.disable('x-powered-by');

@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/test-app.js';
 
 const FRONTEND = 'http://localhost:5173';
-const app = createApp({ NODE_ENV: 'test', FRONTEND_URL: FRONTEND });
+const app = createTestApp();
 
 describe('CORS', () => {
   it('allows the configured frontend origin', async () => {

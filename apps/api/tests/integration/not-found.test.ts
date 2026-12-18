@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/test-app.js';
 
-const app = createApp({ NODE_ENV: 'test', FRONTEND_URL: 'http://localhost:5173' });
+const app = createTestApp();
 
 describe('unknown routes', () => {
   it.each(['get', 'post', 'delete'] as const)('%s returns a standard 404', async (method) => {

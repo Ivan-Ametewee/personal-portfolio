@@ -1,14 +1,14 @@
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/test-app.js';
 
 describe('server startup', () => {
   let server: Server;
   let baseUrl: string;
 
   beforeAll(async () => {
-    const app = createApp({ NODE_ENV: 'test', FRONTEND_URL: 'http://localhost:5173' });
+    const app = createTestApp();
     server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));
     });

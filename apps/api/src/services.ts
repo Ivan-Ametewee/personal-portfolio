@@ -1,14 +1,21 @@
+import type { Env } from './config/env.js';
+import { createPublicUrlResolver } from './integrations/supabase/public-url.js';
 import { createProfileRepository } from './modules/profile/profile.repository.js';
 import { createProfileService, type ProfileService } from './modules/profile/profile.service.js';
+import { createProjectRepository } from './modules/projects/projects.repository.js';
+import { createProjectService, type ProjectService } from './modules/projects/projects.service.js';
 
 /** Application services injected into routers. Tests can substitute fakes. */
 export interface AppServices {
   profile: ProfileService;
+  projects: ProjectService;
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
-export function createDefaultServices(): AppServices {
+export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServices {
+  const resolveUrl = createPublicUrlResolver(env.SUPABASE_URL);
   return {
     profile: createProfileService(createProfileRepository()),
+    projects: createProjectService(createProjectRepository(), resolveUrl),
   };
 }

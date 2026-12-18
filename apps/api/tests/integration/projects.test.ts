@@ -1,0 +1,83 @@
+import request from 'supertest';
+import { describe, expect, it, vi } from 'vitest';
+import { encodeCursor } from '../../src/common/pagination/cursor.js';
+import type { ProjectRepository } from '../../src/modules/projects/projects.repository.js';
+import { createProjectService } from '../../src/modules/projects/projects.service.js';
+import { resolveUrl, summaryRecord } from '../helpers/project-fixtures.js';
+import { createTestApp } from '../helpers/test-app.js';
+
+const ids = ['00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b', '00000000-0000-4000-8000-00000000000c'];
+const rows = ids.map((id, i) => summaryRecord({ id, slug: `project-${i}`, displayOrder: i }));
+
+function appWith(repo: Partial<ProjectRepository>) {
+  const repository: ProjectRepository = {
+    findPublished: vi.fn(async () => []),
+    findFeatured: vi.fn(async () => []),
+    findPublishedBySlug: vi.fn(async () => null),
+    ...repo,
+  };
+  return { app: createTestApp({ projects: createProjectService(repository, resolveUrl) }), repository };
+}
+
+describe('GET /api/v1/projects', () => {
+  it('returns published project summaries in the collection format', async () => {
+    const { app } = appWith({ findPublished: async () => rows.slice(0, 2) });
+    const res = await request(app).get('/api/v1/projects');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.nextCursor).toBeNull();
+    expect(res.body.data.items.map((p: { slug: string }) => p.slug)).toEqual(['project-0', 'project-1']);
+    expect(res.body.data.items[0]).not.toHaveProperty('published');
+  });
+
+  it('paginates with limit and an opaque cursor', async () => {
+    const findPublished = vi.fn(async () => rows);
+    const { app } = appWith({ findPublished });
+    const res = await request(app).get('/api/v1/projects?limit=2');
+    expect(res.body.data.items).toHaveLength(2);
+    expect(findPublished).toHaveBeenLastCalledWith({}, 2, undefined);
+
+    const next = res.body.data.nextCursor as string;
+    expect(next).toBe(encodeCursor({ displayOrder: 1, id: ids[1] }));
+    await request(app).get(`/api/v1/projects?limit=2&cursor=${next}`);
+    expect(findPublished).toHaveBeenLastCalledWith({}, 2, { displayOrder: 1, id: ids[1] });
+  });
+
+  it('passes supported filters to the repository', async () => {
+    const findPublished = vi.fn(async () => []);
+    const { app } = appWith({ findPublished });
+    const res = await request(app).get(
+      '/api/v1/projects?category=software&featured=true&status=COMPLETED&technology=react&search=%20auto%20',
+    );
+    expect(res.status).toBe(200);
+    expect(findPublished).toHaveBeenCalledWith(
+      { category: 'software', featured: true, status: 'COMPLETED', technology: 'react', search: 'auto' },
+      20,
+      undefined,
+    );
+  });
+
+  it.each([
+    ['limit=0', 'limit'],
+    ['limit=101', 'limit'],
+    ['featured=yes', 'featured'],
+    ['status=DONE', 'status'],
+    ['category=Bad%20Slug', 'category'],
+    ['search=', 'search'],
+    ['unknown=1', 'query'],
+  ])('rejects invalid query %s with 400', async (qs, field) => {
+    const { app, repository } = appWith({});
+    const res = await request(app).get(`/api/v1/projects?${qs}`);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details[0].field).toBe(field);
+    expect(repository.findPublished).not.toHaveBeenCalled();
+  });
+
+  it('rejects a tampered cursor with INVALID_CURSOR', async () => {
+    const { app } = appWith({});
+    const res = await request(app).get(`/api/v1/projects?cursor=${encodeCursor({ id: 'x' })}`);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('INVALID_CURSOR');
+  });
+});
