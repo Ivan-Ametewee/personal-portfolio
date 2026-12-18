@@ -10,6 +10,8 @@ import { createSkillCategoriesRouter, createSkillsRouter } from '../modules/skil
 import { createContactMessagesRouter } from '../modules/contact-messages/contact-messages.routes.js';
 import type { AppConfig } from '../app.js';
 import { createRateLimit } from '../common/middleware/rate-limit.js';
+import { adminGuard } from '../common/middleware/require-admin.js';
+import { createAdminRouter } from '../modules/admin/admin.routes.js';
 import type { AppServices } from '../services.js';
 
 /** The single place the API version prefix is defined. */
@@ -37,5 +39,7 @@ export function createV1Router(services: AppServices, config: AppConfig): Router
       }),
     ),
   );
+  // Every /admin route requires a verified token and an active administrator.
+  router.use('/admin', ...adminGuard(services.auth, services.admin), createAdminRouter());
   return router;
 }

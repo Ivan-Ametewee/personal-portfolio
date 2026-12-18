@@ -1,4 +1,8 @@
 import type { Env } from './config/env.js';
+import { lazySupabaseServerClient } from './integrations/supabase/supabase.client.js';
+import { createAdminRepository } from './modules/admin/admin.repository.js';
+import { createAdminService, type AdminService } from './modules/admin/admin.service.js';
+import { createSupabaseTokenVerifier, type TokenVerifier } from './modules/auth/token-verifier.js';
 import { createHealthService, type HealthService } from './modules/health/health.service.js';
 import { createContactMessageRepository } from './modules/contact-messages/contact-messages.repository.js';
 import { createContactMessageService, type ContactMessageService } from './modules/contact-messages/contact-messages.service.js';
@@ -23,6 +27,8 @@ import { createProjectService, type ProjectService } from './modules/projects/pr
 
 /** Application services injected into routers. Tests can substitute fakes. */
 export interface AppServices {
+  auth: TokenVerifier;
+  admin: AdminService;
   health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
@@ -35,9 +41,12 @@ export interface AppServices {
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
-export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServices {
+export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY'>): AppServices {
   const resolveUrl = createPublicUrlResolver(env.SUPABASE_URL);
+  const supabase = lazySupabaseServerClient(env);
   return {
+    auth: createSupabaseTokenVerifier(supabase),
+    admin: createAdminService(createAdminRepository()),
     health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
