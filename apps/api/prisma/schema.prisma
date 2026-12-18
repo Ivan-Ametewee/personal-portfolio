@@ -8,3 +8,19 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Profile {
+  id          String   @id @default(uuid()) @db.Uuid
+  fullName    String   @map("full_name") @db.VarChar(160)
+  headline    String   @db.VarChar(240)
+  biography   String?  @db.Text
+  email       String?  @db.VarChar(320)
+  location    String?  @db.VarChar(160)
+  githubUrl   String?  @map("github_url") @db.Text
+  linkedinUrl String?  @map("linkedin_url") @db.Text
+  websiteUrl  String?  @map("website_url") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("profiles")
+}
