@@ -1,4 +1,6 @@
 import type { Env } from './config/env.js';
+import { createTechnologyRepository } from './modules/technologies/technologies.repository.js';
+import { createTechnologyService, type TechnologyService } from './modules/technologies/technologies.service.js';
 import { createPublicUrlResolver } from './integrations/supabase/public-url.js';
 import { createProjectCategoryRepository } from './modules/project-categories/project-categories.repository.js';
 import {
@@ -15,6 +17,7 @@ export interface AppServices {
   profile: ProfileService;
   projects: ProjectService;
   projectCategories: ProjectCategoryService;
+  technologies: TechnologyService;
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
@@ -24,5 +27,6 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL'>): AppServic
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
     projectCategories: createProjectCategoryService(createProjectCategoryRepository()),
+    technologies: createTechnologyService(createTechnologyRepository()),
   };
 }
