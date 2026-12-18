@@ -28,37 +28,6 @@ const obj = (properties: Record<string, unknown>, optional: string[] = []) => ({
 const nullableObj = (properties: Record<string, unknown>) => ({ oneOf: [obj(properties), { type: 'null' }] });
 const image = { url: { type: 'string', format: 'uri' }, altText: nullable('string') };
 
-/** Response schemas mirroring the DTO mappers. Request schemas come from Zod (see openapi-helpers). */
-export const schemas: Record<string, Record<string, unknown>> = {
-  ErrorResponse: {
-    type: 'object',
-    required: ['success', 'error'],
-    properties: {
-      success: { const: false },
-      error: {
-        type: 'object',
-        required: ['code', 'message', 'requestId'],
-        properties: {
-          code: { type: 'string', enum: Object.values(ErrorCode) },
-          message: { type: 'string' },
-          details: {
-            type: 'array',
-            items: { type: 'object', required: ['field', 'message'], properties: { field: { type: 'string' }, message: { type: 'string' } } },
-          },
-          requestId: { type: 'string' },
-        },
-      },
-    },
-    example: {
-      success: false,
-      error: { code: 'VALIDATION_ERROR', message: 'The request contains invalid fields.', details: [{ field: 'email', message: 'A valid email address is required.' }], requestId: '7799537e-abe6-4cb7-a1e1-aaa8e08cd681' },
-    },
-  },
-  DateOnly: { type: 'string', format: 'date', example: '2026-01-01' },
-  NullableDateOnly: nullable('string', { format: 'date' }),
-  ...publicSchemas(),
-};
-
 export const enums = { ContactMessageStatus, DemoType, EmploymentType, MediaType, MediaVisibility, ProficiencyLevel, ProjectStatus, ProjectType, TechnologyCategory };
 
 function publicSchemas(): Record<string, Record<string, unknown>> {
@@ -158,6 +127,96 @@ function publicSchemas(): Record<string, Record<string, unknown>> {
   };
 }
 
+const audit = { createdAt: timestamp, updatedAt: timestamp };
+const ordering = { displayOrder: int, published: bool };
+const withAdminFields = (base: string, extra: Record<string, unknown>) => ({ allOf: [ref(base), obj(extra)] });
+const idName = (withSlug = false) => ({ id: uuid, name: str, ...(withSlug && { slug: str }) });
+
+function adminSchemas(): Record<string, Record<string, unknown>> {
+  const projectCore = {
+    id: uuid,
+    title: str,
+    slug: str,
+    shortDescription: str,
+    category: nullableObj(idName(true)),
+    status: enumOf(ProjectStatus),
+    projectType: enumOf(ProjectType),
+    featured: bool,
+    published: bool,
+    displayOrder: int,
+    publishedAt: nullable('string', { format: 'date-time' }),
+    updatedAt: timestamp,
+  };
+  return {
+    AdminMe: obj({ id: uuid, email: nullable('string', { format: 'email' }), role: { type: 'string', enum: ['ADMIN'] }, active: { const: true } }),
+    DashboardSummary: obj({
+      projects: obj({ total: int, published: int, drafts: int }),
+      contactMessages: obj({ total: int, unread: int }),
+      experienceRecords: int,
+      educationRecords: int,
+    }),
+    AdminProjectListItem: obj(projectCore),
+    AdminProject: obj({
+      ...projectCore,
+      overview: str,
+      problemStatement: nullable('string'),
+      objectives: strings,
+      solution: nullable('string'),
+      contribution: nullable('string'),
+      architecture: nullable('string'),
+      implementationDetails: nullable('string'),
+      challenges: strings,
+      lessonsLearned: strings,
+      demoType: enumOf(DemoType),
+      demoPath: nullable('string'),
+      repositoryUrl: nullable('string'),
+      liveUrl: nullable('string'),
+      startDate: ref('NullableDateOnly'),
+      endDate: ref('NullableDateOnly'),
+      technologies: { type: 'array', items: obj({ ...idName(true), category: enumOf(TechnologyCategory) }) },
+      features: { type: 'array', items: obj({ id: uuid, title: str, description: str, displayOrder: int }) },
+      createdAt: timestamp,
+    }),
+    AdminExperience: withAdminFields('Experience', { ...ordering, ...audit }),
+    AdminEducation: withAdminFields('Education', { ...ordering, ...audit }),
+    AdminSkill: withAdminFields('SkillItem', { category: obj({ id: uuid, name: str }), ...ordering, ...audit }),
+    AdminTechnology: obj({
+      ...idName(true),
+      category: enumOf(TechnologyCategory),
+      iconUrl: nullable('string'),
+      websiteUrl: nullable('string'),
+      projectCount: { type: 'integer', description: 'Projects using the technology; deletion is refused while non-zero.' },
+      ...audit,
+    }),
+    AdminContactMessage: obj({
+      id: uuid,
+      fullName: str,
+      email: { type: 'string', format: 'email' },
+      subject: str,
+      message: str,
+      status: enumOf(ContactMessageStatus),
+      source: nullable('string'),
+      ...audit,
+    }),
+    AdminMedia: obj({
+      id: uuid,
+      bucket: str,
+      objectPath: str,
+      url: { type: 'string', format: 'uri' },
+      fileName: str,
+      mimeType: str,
+      fileSize: int,
+      mediaType: enumOf(MediaType),
+      visibility: enumOf(MediaVisibility),
+      altText: nullable('string'),
+      caption: nullable('string'),
+      projectId: nullable('string', { format: 'uuid' }),
+      displayOrder: int,
+      createdAt: timestamp,
+    }),
+  };
+}
+
 export const primitives = { str, uuid, int, bool, timestamp, strings, enumOf, obj, nullableObj, nullable, image };
 
 const error = (description: string) => jsonResponse(description, ref('ErrorResponse'));
@@ -173,4 +232,36 @@ export const errorResponses = {
   E429: error('Too many requests (`RATE_LIMIT_EXCEEDED`).'),
   E500: error('Unexpected server, database or storage error (`INTERNAL_ERROR`, `DATABASE_ERROR`, `STORAGE_ERROR`).'),
   E503: error('A required dependency is unavailable.'),
+};
+
+/** Response schemas mirroring the DTO mappers. Request schemas come from Zod (see openapi-helpers). */
+export const schemas: Record<string, Record<string, unknown>> = {
+  ErrorResponse: {
+    type: 'object',
+    required: ['success', 'error'],
+    properties: {
+      success: { const: false },
+      error: {
+        type: 'object',
+        required: ['code', 'message', 'requestId'],
+        properties: {
+          code: { type: 'string', enum: Object.values(ErrorCode) },
+          message: { type: 'string' },
+          details: {
+            type: 'array',
+            items: { type: 'object', required: ['field', 'message'], properties: { field: { type: 'string' }, message: { type: 'string' } } },
+          },
+          requestId: { type: 'string' },
+        },
+      },
+    },
+    example: {
+      success: false,
+      error: { code: 'VALIDATION_ERROR', message: 'The request contains invalid fields.', details: [{ field: 'email', message: 'A valid email address is required.' }], requestId: '7799537e-abe6-4cb7-a1e1-aaa8e08cd681' },
+    },
+  },
+  DateOnly: { type: 'string', format: 'date', example: '2026-01-01' },
+  NullableDateOnly: nullable('string', { format: 'date' }),
+  ...publicSchemas(),
+  ...adminSchemas(),
 };

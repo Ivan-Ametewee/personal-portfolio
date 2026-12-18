@@ -1,4 +1,5 @@
 import type { OpenApiPaths } from '../openapi.js';
+import { adminPaths } from './admin.js';
 import { healthPaths } from './health.js';
 import { publicPaths } from './public.js';
 
@@ -6,4 +7,5 @@ import { publicPaths } from './public.js';
 export const apiPaths: OpenApiPaths = {
   ...healthPaths,
   ...publicPaths,
+  ...adminPaths,
 };
