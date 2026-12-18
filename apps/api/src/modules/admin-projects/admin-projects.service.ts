@@ -30,6 +30,8 @@ export interface AdminProjectService {
   publish(id: string): Promise<AdminProjectDto>;
   /** Hides the project from public endpoints; administrators can still manage it. */
   unpublish(id: string): Promise<AdminProjectDto>;
+  /** Sets status ARCHIVED and unpublishes, keeping the project for administrators. */
+  archive(id: string): Promise<AdminProjectDto>;
   delete(id: string): Promise<void>;
   getById(id: string): Promise<AdminProjectDto>;
   list(query: ListAdminProjectsQuery): Promise<Required<Collection<AdminProjectListItemDto>>>;
@@ -135,6 +137,15 @@ export function createAdminProjectService(repository: AdminProjectRepository, no
         const current = await findOrThrow(id);
         if (!current.published) return toAdminProjectDto(current);
         return write(() => repository.update(id, { published: false, publishedAt: null }));
+      });
+    },
+
+    async archive(id) {
+      return withDatabaseErrors(async () => {
+        const current = await findOrThrow(id);
+        if (current.status === 'ARCHIVED' && !current.published) return toAdminProjectDto(current);
+        // Unpublishing too keeps the project editable: published projects may not be ARCHIVED.
+        return write(() => repository.update(id, { status: 'ARCHIVED', published: false, publishedAt: null }));
       });
     },
 

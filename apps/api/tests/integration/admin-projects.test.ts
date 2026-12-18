@@ -189,3 +189,16 @@ describe('POST /api/v1/admin/projects/:id/unpublish', () => {
     expect(unpublish).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('POST /api/v1/admin/projects/:id/archive', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+
+  it('archives for administrators only', async () => {
+    const archive = vi.fn(async () => ({ id: ID, status: 'ARCHIVED' }));
+    const { app } = setup({ archive });
+    expect((await request(app).post(`/api/v1/admin/projects/${ID}/archive`)).status).toBe(401);
+    const res = await request(app).post(`/api/v1/admin/projects/${ID}/archive`).set(asAdmin);
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('ARCHIVED');
+  });
+});

@@ -225,3 +225,18 @@ describe('admin project service: unpublish', () => {
     await expect(setup({ findById: async () => null }).service.unpublish(CATEGORY)).rejects.toMatchObject({ statusCode: 404 });
   });
 });
+
+describe('admin project service: archive', () => {
+  it('archives and unpublishes', async () => {
+    const { service, repository } = setup({ findById: vi.fn(async () => detailRecord({ published: true, status: 'COMPLETED' })) });
+    await service.archive(CATEGORY);
+    expect(repository.update).toHaveBeenCalledWith(CATEGORY, { status: 'ARCHIVED', published: false, publishedAt: null });
+  });
+
+  it('is idempotent and 404s for unknown projects', async () => {
+    const done = setup({ findById: vi.fn(async () => detailRecord({ published: false, status: 'ARCHIVED' })) });
+    await done.service.archive(CATEGORY);
+    expect(done.repository.update).not.toHaveBeenCalled();
+    await expect(setup({ findById: async () => null }).service.archive(CATEGORY)).rejects.toMatchObject({ statusCode: 404 });
+  });
+});
