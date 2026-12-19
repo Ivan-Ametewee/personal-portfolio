@@ -66,6 +66,7 @@ const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/skills': { items: [] },
   '/admin/technologies': { items: [] },
   '/admin/contact-messages': { items: [] },
+  '/admin/media': { items: [] },
   '/technologies': { items: [
     { id: 'tech-ts', name: 'TypeScript', slug: 'typescript', category: 'PROGRAMMING_LANGUAGE' },
     { id: 'tech-react', name: 'React', slug: 'react', category: 'FRONTEND' },

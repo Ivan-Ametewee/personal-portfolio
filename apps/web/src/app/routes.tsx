@@ -10,6 +10,7 @@ import { AdminSkillsPage } from '@/features/admin-skills/pages/AdminSkillsPage';
 import { AdminTechnologiesPage } from '@/features/admin-technologies/pages/AdminTechnologiesPage';
 import { InboxPage } from '@/features/admin-messages/pages/InboxPage';
 import { MessageDetailPage } from '@/features/admin-messages/pages/MessageDetailPage';
+import { MediaLibraryPage } from '@/features/admin-media/pages/MediaLibraryPage';
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -44,6 +45,7 @@ const adminRoutes: RouteObject[] = [
   { path: 'technologies', element: <AdminTechnologiesPage /> },
   { path: 'messages', element: <InboxPage /> },
   { path: 'messages/:id', element: <MessageDetailPage /> },
+  { path: 'media', element: <MediaLibraryPage /> },
 ];
 
 export const routes: RouteObject[] = [

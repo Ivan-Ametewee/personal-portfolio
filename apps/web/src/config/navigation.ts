@@ -18,5 +18,6 @@ export const adminNavigation: readonly AdminNavItem[] = [
   { label: 'Education', to: '/admin/education' },
   { label: 'Skills', to: '/admin/skills' },
   { label: 'Technologies', to: '/admin/technologies' },
+  { label: 'Media', to: '/admin/media' },
   { label: 'Messages', to: '/admin/messages' },
 ];
