@@ -10,5 +10,6 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
+    env: { VITE_API_BASE_URL: 'http://api.test/api/v1' },
   },
 });

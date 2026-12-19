@@ -46,6 +46,8 @@ See [`docs/`](docs/) for the architecture, API specification, database schema an
 pnpm --filter @portfolio/web dev   # http://localhost:5173
 ```
 
+Copy `apps/web/.env.example` to `apps/web/.env`. `VITE_API_BASE_URL` points the app at the API (default `http://localhost:3000/api/v1`). Every `VITE_` value ends up in browser code, so only public settings belong there. All HTTP calls go through `apps/web/src/lib/api`; a test fails if code elsewhere calls `fetch` or hardcodes an API URL.
+
 UI primitives come from [shadcn/ui](https://ui.shadcn.com) (configured in `apps/web/components.json`). Add a component from `apps/web` with `pnpm dlx shadcn@4.24.1 add <name>`; files land in `src/components/ui` and are committed like any other source. Class merging uses the `cn` package, as the current shadcn registry expects.
 
 Server state uses TanStack Query (`apps/web/src/app/query-client.ts`): data stays fresh for 60 s and is dropped 5 minutes after it is last used; failed queries retry twice unless the API returned a 4xx; mutations never retry. After a successful write, invalidate the affected query keys.
