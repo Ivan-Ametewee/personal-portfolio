@@ -2,13 +2,20 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { manifest } from './pwa.manifest';
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     // The service worker is built for production only; development serves files straight from Vite.
-    VitePWA({ registerType: 'prompt', injectRegister: 'auto', manifest: false, devOptions: { enabled: false } }),
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: 'auto',
+      manifest,
+      includeAssets: ['favicon-48x48.png', 'apple-touch-icon-180x180.png'],
+      devOptions: { enabled: false },
+    }),
   ],
   resolve: { tsconfigPaths: true },
   server: { port: 5173, strictPort: true },
