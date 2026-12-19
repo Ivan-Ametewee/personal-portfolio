@@ -31,7 +31,7 @@ export default function KsjiConnectDemo() {
             {state.lastCheck}
           </p>
         )}
-        <div className="mt-4 overflow-x-auto">
+        <div className="relative mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Fictional members</caption>
             <thead className="text-muted-foreground">

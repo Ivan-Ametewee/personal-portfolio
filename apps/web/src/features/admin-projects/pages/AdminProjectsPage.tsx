@@ -49,7 +49,7 @@ export function AdminProjectsPage() {
         )}
         {projects.data && projects.data.length > 0 && (
           <>
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="relative overflow-x-auto rounded-lg border">
               <table className="w-full min-w-[40rem] text-left text-sm">
                 <caption className="sr-only">All projects, published and drafts</caption>
                 <thead className="border-b bg-secondary/60 text-muted-foreground">

@@ -68,7 +68,7 @@ export default function ForeSightDemo() {
       </Panel>
 
       <Panel id="foresight-ledger" title="Ledger">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Sample transactions</caption>
             <thead className="text-muted-foreground">

@@ -192,6 +192,7 @@ export class FakeBackend {
     const method = request.method();
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     const url = new URL(request.url());
+    if (url.pathname === COVER_PATH) return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'image/svg+xml' }, body: COVER_SVG });
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const body = request.postData() ? request.postDataJSON() : undefined;
     this.requests.push({ method, path, body });
@@ -253,6 +254,7 @@ export class FakeBackend {
         educationRecords: 0,
       });
     }
+    if (method === 'GET' && path === '/admin/profile') return this.ok(route, ADMIN_PROFILE);
     if (method === 'GET' && path === '/admin/projects') return this.ok(route, { items: this.projects.map((p) => this.adminListItem(p)) });
     if (method === 'POST' && path === '/admin/projects') {
       const input = body as Record<string, unknown>;
@@ -325,7 +327,7 @@ export class FakeBackend {
       category: category && { name: category.name, slug: category.slug },
       status: p.status,
       featured: p.featured,
-      coverImage: null,
+      coverImage: p.id === 'proj-seed' ? { url: COVER_URL, altText: 'Fault code reader on a phone' } : null,
       technologies: this.techs(p).map(({ name, slug }) => ({ name, slug })),
       startDate: p.startDate,
       endDate: p.endDate,
@@ -397,6 +399,25 @@ export class FakeBackend {
     };
   }
 }
+
+/** A cover image far wider than any viewport, to check that images scale down. */
+const COVER_PATH = '/media/cover.svg';
+const COVER_URL = `${E2E_API_ORIGIN}${COVER_PATH}`;
+const COVER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000"><rect width="2000" height="1000" fill="#00666c"/></svg>';
+
+const ADMIN_PROFILE = {
+  id: 'profile-e2e',
+  fullName: 'Sample Portfolio Owner',
+  headline: 'Software and network engineer',
+  biography: 'Builds practical software.',
+  email: 'owner@example.test',
+  location: 'Accra, Ghana',
+  githubUrl: null,
+  linkedinUrl: null,
+  websiteUrl: null,
+  createdAt: NOW,
+  updatedAt: NOW,
+};
 
 const PROFILE = {
   id: 'profile-e2e',
