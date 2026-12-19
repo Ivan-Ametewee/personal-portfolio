@@ -40,12 +40,18 @@ export const EXPERIENCE = [
   { id: 'exp-4', organization: 'Old Job', position: 'Helpdesk', employmentType: 'CONTRACT', location: null, description: null, responsibilities: [], achievements: [], technologies: [], startDate: '2022-03-01', endDate: '2022-03-31', current: false },
 ];
 
+export const EDUCATION = [
+  { id: 'edu-1', institution: 'University of Ghana', qualification: 'BSc Computer Engineering', specialization: 'Networks', grade: 'First Class', startDate: '2021-09-01', endDate: '2025-07-31', description: 'Final project on fault diagnosis.' },
+  { id: 'edu-2', institution: 'Accra Academy', qualification: 'WASSCE', specialization: null, grade: null, startDate: null, endDate: '2020-06-30', description: null },
+];
+
 /** Default success data per API path (without the /api/v1 prefix). */
 const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/me': ADMIN_ME,
   '/profile': PROFILE,
   '/projects/featured': { items: [PROJECT_SUMMARY] },
   '/experience': { items: EXPERIENCE },
+  '/education': { items: EDUCATION },
 };
 
 export type Reply = { status: number; body?: unknown; data?: unknown };
