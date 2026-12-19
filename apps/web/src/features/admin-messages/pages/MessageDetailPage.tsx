@@ -4,6 +4,7 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { ApiError } from '@/lib/api/api-error';
 import { MessageStatusBadge } from '../components/MessageStatusBadge';
+import { MessageStatusControls } from '../components/MessageStatusControls';
 import { useMessage } from '../messages.api';
 import { receivedAt } from './InboxPage';
 
@@ -52,6 +53,7 @@ export function MessageDetailPage() {
                 </>
               )}
             </dl>
+            <MessageStatusControls message={message.data} />
             <div className="mt-6 whitespace-pre-wrap break-words rounded-lg border bg-card p-5 leading-relaxed">{message.data.message}</div>
           </article>
         )}

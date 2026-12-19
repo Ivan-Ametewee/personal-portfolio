@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/api-client';
 import type { Collection } from '@/lib/api/api-types';
 import { endpoints } from '@/lib/api/endpoints';
@@ -26,5 +26,20 @@ export function useMessage(id: string) {
   return useQuery({
     queryKey: queryKeys.admin.messages.detail(id),
     queryFn: ({ signal }) => apiClient.get<ContactMessage>(endpoints.admin.contactMessages.detail(id), { signal }),
+  });
+}
+
+/** PATCH the status; the detail updates in place and lists and dashboard counts refresh. */
+export function useUpdateMessageStatus(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (status: MessageStatus) => apiClient.patch<ContactMessage>(endpoints.admin.contactMessages.detail(id), { status }),
+    onSuccess: async (message) => {
+      queryClient.setQueryData(queryKeys.admin.messages.detail(id), message);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.admin.messages.all, predicate: (q) => q.queryKey[2] === 'list' }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard }),
+      ]);
+    },
   });
 }
