@@ -1,6 +1,7 @@
 import { LogOut, Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
+import { OfflineIndicator } from '@/components/shared/OfflineIndicator';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/auth-provider';
 import { AdminNavigation } from './AdminNavigation';
@@ -79,6 +80,7 @@ export function AdminLayout() {
             </Link>
           </div>
         </header>
+        <OfflineIndicator context="admin" />
         <MainContent>
           <div className="px-4 py-8 sm:px-6 lg:px-10">
             <Outlet />

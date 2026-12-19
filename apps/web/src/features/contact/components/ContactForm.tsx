@@ -6,6 +6,7 @@ import { describeError } from '@/components/shared/ErrorState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import { ApiError } from '@/lib/api/api-error';
 import { applyApiFieldErrors } from '@/lib/forms/apply-api-errors';
 import { useZodForm } from '@/lib/forms/use-zod-form';
@@ -23,6 +24,7 @@ export function ContactForm() {
   const form = useZodForm(contactMessageSchema, { defaultValues: EMPTY });
   const submit = useSubmitContactMessage();
   const confirmationRef = useRef<HTMLDivElement>(null);
+  const online = useOnlineStatus();
   const { errors } = form.formState;
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function ContactForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     // The button is disabled while sending; this also stops a second Enter press.
-    if (submit.isPending) return;
+    if (submit.isPending || !online) return;
     try {
       await submit.mutateAsync(values);
     } catch (error) {
@@ -110,7 +112,12 @@ export function ContactForm() {
           />
         )}
       </FormField>
-      <Button type="submit" size="lg" disabled={submit.isPending} className="w-full sm:w-auto">
+      {!online && (
+        <p id="contact-offline" className="rounded-md border bg-muted p-3 text-sm">
+          You are offline. Reconnect to send your message. Nothing is saved or sent while you are offline.
+        </p>
+      )}
+      <Button type="submit" size="lg" disabled={submit.isPending || !online} aria-describedby={online ? undefined : 'contact-offline'} className="w-full sm:w-auto">
         {submit.isPending ? 'Sending…' : 'Send message'}
       </Button>
     </form>

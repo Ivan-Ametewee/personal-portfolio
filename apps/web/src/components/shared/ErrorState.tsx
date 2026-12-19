@@ -5,7 +5,11 @@ import { ApiError } from '@/lib/api/api-error';
 /** A message that is safe and useful to show for any failure, without leaking internals. */
 export function describeError(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.isNetworkError) return 'Check your internet connection and try again.';
+    if (error.isNetworkError) {
+      return navigator.onLine === false
+        ? 'You are offline, and this content has not been saved for offline reading. Reconnect and try again.'
+        : 'Check your internet connection and try again.';
+    }
     if (error.status >= 500) return 'The server had a problem. Please try again shortly.';
     if (error.status === 404) return 'This content could not be found.';
     // 4xx messages from the API are written for end users.
