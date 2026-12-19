@@ -15,5 +15,6 @@ export const adminNavigation: readonly AdminNavItem[] = [
   { label: 'Dashboard', to: '/admin', end: true },
   { label: 'Projects', to: '/admin/projects' },
   { label: 'Experience', to: '/admin/experience' },
+  { label: 'Education', to: '/admin/education' },
   { label: 'Messages', to: '/admin/messages' },
 ];
