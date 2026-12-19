@@ -15,6 +15,7 @@ import { ProfileEditorPage } from '@/features/admin-profile/pages/ProfileEditorP
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { DemoPage } from '@/features/demos/pages/DemoPage';
 import { ContactPage } from '@/features/contact/pages/ContactPage';
 import { ExperiencePage } from '@/features/experience/pages/ExperiencePage';
 import { HomePage } from '@/features/home/pages/HomePage';
@@ -31,6 +32,7 @@ const publicRoutes: RouteObject[] = [
   { path: 'projects/:slug', element: <ProjectDetailPage /> },
   { path: 'experience', element: <ExperiencePage /> },
   { path: 'contact', element: <ContactPage /> },
+  { path: 'demos/:demoSlug', element: <DemoPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];
 
