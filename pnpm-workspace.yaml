@@ -7,9 +7,6 @@ allowBuilds:
   prisma: true
   # Install-time analytics pulled in by swagger-ui-dist; not needed.
   '@scarf/scarf': false
-minimumReleaseAgeExclude:
-  - '@tanstack/query-core@5.108.9'
-  - '@tanstack/react-query@5.108.9'
 overrides:
   # GHSA-7589-6fvf-x4pw (ReDoS) in effect <=3.22.0, pinned by the Prisma CLI's config loader. Same major; remove once Prisma updates.
   '@prisma/config>effect': ^3.22.1
