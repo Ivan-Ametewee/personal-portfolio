@@ -1,6 +1,7 @@
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
 
 /** Public pages. Wrapped by the public layout once it exists. */
 const publicRoutes: RouteObject[] = [
@@ -24,7 +25,7 @@ const adminRoutes: RouteObject[] = [
 
 export const routes: RouteObject[] = [
   { path: '/', element: <Outlet />, children: publicRoutes },
-  { path: '/admin/login', element: <PlaceholderPage title="Administrator sign in" /> },
+  { path: '/admin/login', element: <LoginPage /> },
   { path: '/login', element: <Navigate to="/admin/login" replace /> },
   { path: '/admin', element: <Outlet />, children: adminRoutes },
 ];

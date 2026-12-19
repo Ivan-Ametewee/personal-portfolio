@@ -1,11 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { AppProviders } from '@/app/providers';
 import { routes } from '@/app/routes';
+import { createFakeAuth } from './helpers/fake-auth';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  render(
+    <AppProviders authClient={createFakeAuth().client}>
+      <RouterProvider router={router} />
+    </AppProviders>,
+  );
   return router;
 }
 
