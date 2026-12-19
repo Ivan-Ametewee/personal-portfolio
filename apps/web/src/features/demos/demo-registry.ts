@@ -26,7 +26,8 @@ export const demos: readonly DemoDefinition[] = [
     description: 'Pick a fictional member, trigger birthday and payment messages and follow them through delivery.',
     projectSlug: 'ksji-connect-automation',
     simulationLabel: 'Members and messages are fictional. No SMS is sent.',
-    availability: 'coming-soon',
+    availability: 'available',
+    load: () => import('./components/ksji/KsjiConnectDemo'),
   },
   {
     slug: 'foresight',
