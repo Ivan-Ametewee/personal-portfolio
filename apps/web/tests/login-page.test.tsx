@@ -57,7 +57,7 @@ describe('LoginPage', () => {
   it('returns to the admin page that required sign-in', async () => {
     const { router } = renderLogin(null, { from: { pathname: '/admin/messages' } });
     await submit(ADMIN_EMAIL, CORRECT_PASSWORD);
-    expect(await screen.findByRole('heading', { name: 'Contact inbox' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/admin/messages');
   });
 

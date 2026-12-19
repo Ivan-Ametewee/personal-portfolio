@@ -2,13 +2,14 @@ import { Navigate, type RouteObject } from 'react-router';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
-import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { CreateProjectPage } from '@/features/admin-projects/pages/CreateProjectPage';
 import { EditProjectPage } from '@/features/admin-projects/pages/EditProjectPage';
 import { AdminEducationPage } from '@/features/admin-education/pages/AdminEducationPage';
 import { AdminExperiencePage } from '@/features/admin-experience/pages/AdminExperiencePage';
 import { AdminSkillsPage } from '@/features/admin-skills/pages/AdminSkillsPage';
 import { AdminTechnologiesPage } from '@/features/admin-technologies/pages/AdminTechnologiesPage';
+import { InboxPage } from '@/features/admin-messages/pages/InboxPage';
+import { MessageDetailPage } from '@/features/admin-messages/pages/MessageDetailPage';
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -41,7 +42,8 @@ const adminRoutes: RouteObject[] = [
   { path: 'education', element: <AdminEducationPage /> },
   { path: 'skills', element: <AdminSkillsPage /> },
   { path: 'technologies', element: <AdminTechnologiesPage /> },
-  { path: 'messages', element: <PlaceholderPage title="Contact inbox" /> },
+  { path: 'messages', element: <InboxPage /> },
+  { path: 'messages/:id', element: <MessageDetailPage /> },
 ];
 
 export const routes: RouteObject[] = [

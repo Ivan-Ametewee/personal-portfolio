@@ -37,7 +37,7 @@ describe('admin layout', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(within(panel).getByRole('link', { name: 'Messages' }));
     expect(router.state.location.pathname).toBe('/admin/messages');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Contact inbox' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeTruthy();
     expect(panel.hidden).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));

@@ -20,6 +20,11 @@ export const queryKeys = {
     education: ['admin', 'education'] as const,
     skills: ['admin', 'skills'] as const,
     technologies: ['admin', 'technologies'] as const,
+    messages: {
+      all: ['admin', 'messages'] as const,
+      list: (status?: string) => ['admin', 'messages', 'list', status ?? 'ALL'] as const,
+      detail: (id: string) => ['admin', 'messages', 'detail', id] as const,
+    },
     projects: {
       all: ['admin', 'projects'] as const,
       list: ['admin', 'projects', 'list'] as const,
