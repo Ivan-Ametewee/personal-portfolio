@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { LoadingState } from '@/components/shared/LoadingState';
@@ -11,6 +11,7 @@ const updated = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short
 
 export function AdminProjectsPage() {
   const projects = useAdminProjects();
+  const notice = (useLocation().state as { notice?: string } | null)?.notice;
 
   return (
     <div className="max-w-6xl">
@@ -23,6 +24,12 @@ export function AdminProjectsPage() {
           </Link>
         </Button>
       </div>
+
+      {notice && (
+        <p role="status" className="mt-6 rounded-md border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground">
+          {notice}
+        </p>
+      )}
 
       <div className="mt-8">
         {projects.isPending && <LoadingState label="Loading projects…" />}

@@ -3,6 +3,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
+import { CreateProjectPage } from '@/features/admin-projects/pages/CreateProjectPage';
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -29,7 +30,7 @@ const publicRoutes: RouteObject[] = [
 const adminRoutes: RouteObject[] = [
   { index: true, element: <DashboardPage /> },
   { path: 'projects', element: <AdminProjectsPage /> },
-  { path: 'projects/new', element: <PlaceholderPage title="Create project" /> },
+  { path: 'projects/new', element: <CreateProjectPage /> },
   { path: 'projects/:id/edit', element: <PlaceholderPage title="Edit project" /> },
   { path: 'messages', element: <PlaceholderPage title="Contact inbox" /> },
 ];
