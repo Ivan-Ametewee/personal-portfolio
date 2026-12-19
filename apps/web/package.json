@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@portfolio/validation": "workspace:*",
+    "@supabase/supabase-js": "2.120.1",
     "@tanstack/react-query": "5.108.7",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",

@@ -10,6 +10,10 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
-    env: { VITE_API_BASE_URL: 'http://api.test/api/v1' },
+    env: {
+      VITE_API_BASE_URL: 'http://api.test/api/v1',
+      VITE_SUPABASE_URL: 'http://supabase.test',
+      VITE_SUPABASE_ANON_KEY: 'sb_publishable_test',
+    },
   },
 });
