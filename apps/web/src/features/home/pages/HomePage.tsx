@@ -1,3 +1,4 @@
+import { ExperiencePreviewSection } from '../components/ExperiencePreviewSection';
 import { FeaturedProjectsSection } from '../components/FeaturedProjectsSection';
 import { HeroSection } from '../components/HeroSection';
 
@@ -7,6 +8,7 @@ export function HomePage() {
     <div className="pb-section">
       <HeroSection />
       <FeaturedProjectsSection />
+      <ExperiencePreviewSection />
     </div>
   );
 }

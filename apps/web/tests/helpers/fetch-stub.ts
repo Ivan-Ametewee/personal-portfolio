@@ -33,11 +33,19 @@ export const PROJECT_SUMMARY = {
   endDate: null,
 };
 
+export const EXPERIENCE = [
+  { id: 'exp-1', organization: 'Acme Systems', position: 'Software Engineer', employmentType: 'EMPLOYMENT', location: 'Accra', description: null, responsibilities: ['Build services.'], achievements: [], technologies: ['TypeScript'], startDate: '2025-11-01', endDate: null, current: true },
+  { id: 'exp-2', organization: 'Netco', position: 'Network Intern', employmentType: 'INTERNSHIP', location: null, description: null, responsibilities: [], achievements: [], technologies: [], startDate: '2024-09-01', endDate: '2024-11-30', current: false },
+  { id: 'exp-3', organization: 'Gov Office', position: 'IT Assistant', employmentType: 'NATIONAL_SERVICE', location: null, description: null, responsibilities: [], achievements: [], technologies: [], startDate: '2023-01-01', endDate: '2023-12-31', current: false },
+  { id: 'exp-4', organization: 'Old Job', position: 'Helpdesk', employmentType: 'CONTRACT', location: null, description: null, responsibilities: [], achievements: [], technologies: [], startDate: '2022-03-01', endDate: '2022-03-31', current: false },
+];
+
 /** Default success data per API path (without the /api/v1 prefix). */
 const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/me': ADMIN_ME,
   '/profile': PROFILE,
   '/projects/featured': { items: [PROJECT_SUMMARY] },
+  '/experience': { items: EXPERIENCE },
 };
 
 export type Reply = { status: number; body?: unknown; data?: unknown };
