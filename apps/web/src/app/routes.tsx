@@ -5,6 +5,7 @@ import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { CreateProjectPage } from '@/features/admin-projects/pages/CreateProjectPage';
 import { EditProjectPage } from '@/features/admin-projects/pages/EditProjectPage';
+import { AdminExperiencePage } from '@/features/admin-experience/pages/AdminExperiencePage';
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -33,6 +34,7 @@ const adminRoutes: RouteObject[] = [
   { path: 'projects', element: <AdminProjectsPage /> },
   { path: 'projects/new', element: <CreateProjectPage /> },
   { path: 'projects/:id/edit', element: <EditProjectPage /> },
+  { path: 'experience', element: <AdminExperiencePage /> },
   { path: 'messages', element: <PlaceholderPage title="Contact inbox" /> },
 ];
 

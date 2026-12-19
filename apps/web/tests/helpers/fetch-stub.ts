@@ -61,6 +61,7 @@ export const SKILL_CATEGORIES = [
 const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/me': ADMIN_ME,
   '/admin/projects': { items: [] },
+  '/admin/experience': { items: [] },
   '/technologies': { items: [
     { id: 'tech-ts', name: 'TypeScript', slug: 'typescript', category: 'PROGRAMMING_LANGUAGE' },
     { id: 'tech-react', name: 'React', slug: 'react', category: 'FRONTEND' },
