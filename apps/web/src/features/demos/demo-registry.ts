@@ -44,7 +44,8 @@ export const demos: readonly DemoDefinition[] = [
     description: 'Watch a fictional network, cause an outage and see how monitoring detects and reports it.',
     projectSlug: 'enterprise-network-monitoring',
     simulationLabel: 'The network, device names and addresses are fictional. No real network is connected.',
-    availability: 'coming-soon',
+    availability: 'available',
+    load: () => import('./components/network/NetworkMonitoringDemo'),
   },
 ];
 
