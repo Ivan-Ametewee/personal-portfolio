@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 /** A demo module: its own code chunk, loaded only when the demo is opened. */
 export type DemoModule = { default: ComponentType };
 
-export type DemoDefinition = {
+type DemoMetadata = {
   /** URL segment: /demos/:slug */
   slug: string;
   name: string;
@@ -11,5 +11,10 @@ export type DemoDefinition = {
   description: string;
   /** Slug of the project case study the demo belongs to. */
   projectSlug: string;
-  load: () => Promise<DemoModule>;
+  /** What is simulated, shown prominently on the demo page. */
+  simulationLabel: string;
 };
+
+/** Only available demos have code to load; others are listed but never linked. */
+export type DemoDefinition = DemoMetadata & ({ availability: 'available'; load: () => Promise<DemoModule> } | { availability: 'coming-soon' });
+export type AvailableDemo = Extract<DemoDefinition, { availability: 'available' }>;

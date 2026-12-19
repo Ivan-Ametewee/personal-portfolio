@@ -85,11 +85,10 @@ describe('project detail page', () => {
     expect(tech.textContent).toContain('React, Vite');
   });
 
-  it('shows the demo and repository links, and images with alt text', async () => {
+  it('shows the repository link, and images with alt text', async () => {
     stubApi({ [detailPath]: { status: 200, data: FULL } });
     renderRoute(detailPath);
-    expect((await screen.findByRole('link', { name: 'Open interactive demo' })).getAttribute('href')).toBe('/demos/autodoc');
-    const repo = screen.getByRole('link', { name: /View source code/ });
+    const repo = await screen.findByRole('link', { name: /View source code/ });
     expect(repo.getAttribute('href')).toBe('https://github.com/ada/autodoc');
     expect(repo.getAttribute('rel')).toBe('noopener noreferrer');
     expect(screen.queryByRole('link', { name: /Visit live site/ })).toBeNull();
@@ -105,6 +104,13 @@ describe('project detail page', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Overview']);
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByRole('link', { name: /demo|source|live/i })).toBeNull();
+  });
+
+  it('does not link to a demo that is not available yet', async () => {
+    stubApi({ [detailPath]: { status: 200, data: { ...MINIMAL, demo: { enabled: true, type: 'INTERACTIVE', path: '/demos/autodoc' } } } });
+    renderRoute(detailPath);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('link', { name: 'Open interactive demo' })).toBeNull();
   });
 
   it('never links to unsafe or external demo and project URLs', async () => {

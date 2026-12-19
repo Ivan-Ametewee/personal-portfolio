@@ -5,15 +5,10 @@ import { Button } from '@/components/ui/button';
 import { formatDateRange } from '@/lib/formatters';
 import { splitParagraphs } from '@/lib/paragraphs';
 import { safeHref } from '@/lib/safe-href';
+import { demoForProject, demoPath } from '@/features/demos/demo-registry';
 import { PROJECT_TYPE_LABELS, TECHNOLOGY_CATEGORY_LABELS } from '../project-status';
 import type { ProjectDetail, TechnologyCategory } from '../projects.types';
 import { ProjectStatusBadge } from './ProjectStatusBadge';
-
-/** Internal demo routes only: a single leading slash, never a protocol-relative or external URL. */
-function demoRoute(demo: ProjectDetail['demo']): string | null {
-  if (demo?.type !== 'INTERACTIVE' || !demo.path) return null;
-  return /^\/(?!\/)/.test(demo.path) ? demo.path : null;
-}
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -49,7 +44,8 @@ function groupTechnologies(technologies: ProjectDetail['technologies']) {
 export function ProjectDetailView({ project }: { project: ProjectDetail }) {
   const repository = safeHref(project.repositoryUrl);
   const live = safeHref(project.liveUrl);
-  const demo = demoRoute(project.demo);
+  const available = demoForProject(project);
+  const demo = available ? demoPath(available) : null;
   const dates = formatDateRange(project.startDate, project.endDate, project.status === 'IN_PROGRESS' && !project.endDate);
   const features = [...project.features].sort((a, b) => a.displayOrder - b.displayOrder);
   const technologyGroups = groupTechnologies(project.technologies);

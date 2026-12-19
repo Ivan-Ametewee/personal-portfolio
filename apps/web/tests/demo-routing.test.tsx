@@ -6,24 +6,29 @@ import { renderRoute } from './helpers/render-route';
 
 const loads = { sample: 0 };
 
-vi.mock('@/features/demos/demo-registry', () => {
+vi.mock('@/features/demos/demo-registry', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/demos/demo-registry')>();
   const demos: DemoDefinition[] = [
     {
       slug: 'sample',
       name: 'Sample',
       description: 'Shows a sample workflow.',
       projectSlug: 'sample-project',
+      simulationLabel: 'Nothing here is real.',
+      availability: 'available',
       load: async () => {
         loads.sample += 1;
         return { default: () => <p>Sample simulation running</p> };
       },
     },
-    { slug: 'broken', name: 'Broken', description: 'Fails to load.', projectSlug: 'broken-project', load: () => Promise.reject(new Error('chunk failed')) },
+    { slug: 'broken', name: 'Broken', description: 'Fails to load.', projectSlug: 'broken-project', simulationLabel: 'x', availability: 'available', load: () => Promise.reject(new Error('chunk failed')) },
     {
       slug: 'crashing',
       name: 'Crashing',
       description: 'Throws while rendering.',
       projectSlug: 'crashing-project',
+      simulationLabel: 'x',
+      availability: 'available',
       load: async () => ({
         default: () => {
           throw new Error('boom');
@@ -31,7 +36,7 @@ vi.mock('@/features/demos/demo-registry', () => {
       }),
     },
   ];
-  return { demos, findDemo: (slug: string | undefined) => demos.find((d) => d.slug === slug) };
+  return { ...actual, demos, findDemo: (slug: string | undefined) => demos.find((d) => d.slug === slug) as never };
 });
 
 describe('demo routing', () => {
@@ -40,7 +45,7 @@ describe('demo routing', () => {
     renderRoute('/demos/sample');
     expect(await screen.findByText('Sample simulation running')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Sample demo' })).toBeTruthy();
-    expect(screen.getByRole('note').textContent).toContain('Simulated data.');
+    expect(screen.getByRole('note').textContent).toContain('Simulated data. Nothing here is real.');
     expect(screen.getByRole('link', { name: 'Back to the Sample project' }).getAttribute('href')).toBe('/projects/sample-project');
     expect(document.title).toContain('Sample demo');
   });

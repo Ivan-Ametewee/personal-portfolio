@@ -5,8 +5,8 @@ import { LoadingState } from '@/components/shared/LoadingState';
 import { usePageMeta } from '@/lib/seo/use-page-meta';
 import { DemoErrorBoundary } from '../components/DemoErrorBoundary';
 import { DemoLayout } from '../components/DemoLayout';
-import { findDemo } from '../demo-registry';
-import type { DemoDefinition } from '../demo.types';
+import { demoPath, findDemo } from '../demo-registry';
+import type { AvailableDemo as DemoDefinition } from '../demo.types';
 
 /** One lazy component per demo, created once so React keeps it between renders. */
 const lazyDemos = new Map<string, ComponentType>();
@@ -31,7 +31,7 @@ function LoadFailed({ demo }: { demo: DemoDefinition }) {
 }
 
 function Demo({ demo }: { demo: DemoDefinition }) {
-  usePageMeta({ title: `${demo.name} demo`, description: demo.description, path: `/demos/${demo.slug}` });
+  usePageMeta({ title: `${demo.name} demo`, description: demo.description, path: demoPath(demo) });
   const Simulation = lazyDemo(demo);
   return (
     <DemoLayout demo={demo}>
