@@ -3,6 +3,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { ContactPage } from '@/features/contact/pages/ContactPage';
 import { ExperiencePage } from '@/features/experience/pages/ExperiencePage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { AboutPage } from '@/features/profile/pages/AboutPage';
@@ -17,7 +18,7 @@ const publicRoutes: RouteObject[] = [
   { path: 'projects', element: <ProjectsPage /> },
   { path: 'projects/:slug', element: <ProjectDetailPage /> },
   { path: 'experience', element: <ExperiencePage /> },
-  { path: 'contact', element: <PlaceholderPage title="Contact" /> },
+  { path: 'contact', element: <ContactPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];
 
