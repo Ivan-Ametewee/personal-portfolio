@@ -3,11 +3,12 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { HomePage } from '@/features/home/pages/HomePage';
 import { RequireAdmin } from '@/features/auth/RequireAdmin';
 
 /** Public pages, rendered inside the shared public layout. */
 const publicRoutes: RouteObject[] = [
-  { index: true, element: <PlaceholderPage title="Home" /> },
+  { index: true, element: <HomePage /> },
   { path: 'about', element: <PlaceholderPage title="About" /> },
   { path: 'projects', element: <PlaceholderPage title="Projects" /> },
   { path: 'projects/:slug', element: <PlaceholderPage title="Project details" /> },

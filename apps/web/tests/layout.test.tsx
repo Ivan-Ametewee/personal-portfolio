@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { AppProviders } from '@/app/providers';
 import { routes } from '@/app/routes';
 import { createFakeAuth } from './helpers/fake-auth';
+import { PROFILE, stubApi } from './helpers/fetch-stub';
 
 function renderAt(path: string) {
+  stubApi();
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <AppProviders authClient={createFakeAuth().client}>
@@ -54,7 +56,7 @@ describe('public layout', () => {
 describe('mobile navigation', () => {
   it('opens and closes with the menu button', async () => {
     renderAt('/');
-    await screen.findByRole('heading', { name: 'Home' });
+    await screen.findByRole('heading', { name: PROFILE.fullName });
     const button = menuButton();
     const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
     expect(button.getAttribute('aria-expanded')).toBe('false');
@@ -72,7 +74,7 @@ describe('mobile navigation', () => {
 
   it('closes on Escape and returns focus to the menu button', async () => {
     renderAt('/');
-    await screen.findByRole('heading', { name: 'Home' });
+    await screen.findByRole('heading', { name: PROFILE.fullName });
     fireEvent.click(menuButton());
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(menuButton().getAttribute('aria-expanded')).toBe('false');
@@ -81,7 +83,7 @@ describe('mobile navigation', () => {
 
   it('closes after choosing a page', async () => {
     const router = renderAt('/');
-    await screen.findByRole('heading', { name: 'Home' });
+    await screen.findByRole('heading', { name: PROFILE.fullName });
     fireEvent.click(menuButton());
     const panel = document.getElementById(menuButton().getAttribute('aria-controls')!)!;
     fireEvent.click(within(panel).getByRole('link', { name: 'Contact' }));

@@ -92,8 +92,11 @@
 }
 
 @theme {
-  /* Typography: system fonts only, no downloads, works offline. Type sizes use Tailwind's scale. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /*
+   * Typography: IBM Plex Sans (one self-hosted variable file, bundled so it works offline),
+   * chosen for its engineering/enterprise-IT character. System fonts are the fallback.
+   */
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace;
   --text-display: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
   --text-display--line-height: 1.05;

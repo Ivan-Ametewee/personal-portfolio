@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { AppProviders } from '@/app/providers';
 import { routes } from '@/app/routes';
 import { createFakeAuth, fakeSession } from './helpers/fake-auth';
-import { stubAdminMe } from './helpers/fetch-stub';
+import { PROFILE, stubApi } from './helpers/fetch-stub';
 
 /** Admin pages render for a signed-in administrator; everything else for an anonymous visitor. */
 function renderAt(path: string) {
   const asAdmin = path.startsWith('/admin') && path !== '/admin/login';
-  if (asAdmin) stubAdminMe();
+  stubApi();
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <AppProviders authClient={createFakeAuth(asAdmin ? fakeSession() : null).client}>
@@ -21,7 +21,7 @@ function renderAt(path: string) {
 
 describe('routes', () => {
   it.each([
-    ['/', 'Home'],
+    ['/', PROFILE.fullName],
     ['/about', 'About'],
     ['/projects', 'Projects'],
     ['/projects/sample-project', 'Project details'],

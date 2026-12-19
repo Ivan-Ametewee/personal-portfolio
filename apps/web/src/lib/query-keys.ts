@@ -1,5 +1,6 @@
 /** Central TanStack Query keys. Everything under `admin` is private and cleared on sign-out. */
 export const queryKeys = {
+  profile: ['profile'] as const,
   admin: {
     all: ['admin'] as const,
     me: ['admin', 'me'] as const,

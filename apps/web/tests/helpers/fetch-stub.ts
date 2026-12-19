@@ -2,19 +2,56 @@ import { vi } from 'vitest';
 
 export const ADMIN_ME = { id: 'admin-1', email: 'admin@example.com', role: 'ADMIN', active: true };
 
-type Reply = { status: number; body?: unknown };
+export const PROFILE = {
+  id: 'profile-1',
+  fullName: 'Ada Example',
+  headline: 'Software Developer',
+  biography: 'I build practical software.\n\nSecond paragraph about my background.',
+  location: 'Accra, Ghana',
+  email: 'ada@example.com',
+  profileImage: null,
+  socialLinks: { github: 'https://github.com/ada', linkedin: null, website: null },
+};
 
-const errorBody = (status: number) => ({
-  success: false,
-  error: { code: status === 403 ? 'FORBIDDEN' : status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', message: 'Stubbed.', requestId: 'req' },
-});
+/** Default success data per API path (without the /api/v1 prefix). */
+const DEFAULT_DATA: Record<string, unknown> = {
+  '/admin/me': ADMIN_ME,
+  '/profile': PROFILE,
+};
 
-/** Stubs fetch for GET /admin/me. Replies are used in order; the last one repeats. */
-export function stubAdminMe(...replies: Reply[]) {
-  const queue = replies.length ? [...replies] : [{ status: 200 }];
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
-    const { status, body } = queue.length > 1 ? queue.shift()! : queue[0]!;
-    const payload = body ?? (status < 400 ? { success: true, data: ADMIN_ME } : errorBody(status));
-    return new Response(JSON.stringify(payload), { status, headers: { 'Content-Type': 'application/json' } });
+export type Reply = { status: number; body?: unknown; data?: unknown };
+type Handler = Reply | Reply[] | ((url: URL, init?: RequestInit) => Reply);
+
+const ERROR_CODES: Record<number, string> = { 400: 'VALIDATION_ERROR', 401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 404: 'NOT_FOUND', 429: 'RATE_LIMIT_EXCEEDED' };
+
+function errorBody(status: number) {
+  return { success: false, error: { code: ERROR_CODES[status] ?? 'INTERNAL_SERVER_ERROR', message: 'Stubbed error.', requestId: 'req-stub' } };
+}
+
+/**
+ * Fake API behind fetch. Handlers are keyed by path; a list of replies is used in order, the last one repeating.
+ * Paths without a handler use DEFAULT_DATA, or 404.
+ */
+export function stubApi(handlers: Record<string, Handler> = {}) {
+  const queues = new Map<string, Reply[]>();
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    const path = url.pathname.replace(/^\/api\/v1/, '');
+    const handler = handlers[path];
+    let reply: Reply;
+    if (typeof handler === 'function') reply = handler(url, init);
+    else if (Array.isArray(handler)) {
+      if (!queues.has(path)) queues.set(path, [...handler]);
+      const queue = queues.get(path)!;
+      reply = queue.length > 1 ? queue.shift()! : queue[0]!;
+    } else reply = handler ?? (path in DEFAULT_DATA ? { status: 200 } : { status: 404 });
+
+    const payload = reply.body ?? (reply.status < 400 ? { success: true, data: reply.data ?? DEFAULT_DATA[path] } : errorBody(reply.status));
+    return new Response(JSON.stringify(payload), { status: reply.status, headers: { 'Content-Type': 'application/json' } });
   });
+}
+
+/** Stubs GET /admin/me with the given replies (default: the administrator). */
+export function stubAdminMe(...replies: Reply[]) {
+  return stubApi({ '/admin/me': replies.length ? replies : [{ status: 200 }] });
 }
