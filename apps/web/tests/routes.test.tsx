@@ -24,7 +24,7 @@ describe('routes', () => {
     ['/', PROFILE.fullName],
     ['/about', 'About'],
     ['/projects', 'Projects'],
-    ['/projects/sample-project', 'Project details'],
+    ['/projects/sample-project', 'Project not found'], // no such project in the stubbed API
     ['/experience', 'Experience'],
     ['/contact', 'Contact'],
     ['/admin/login', 'Administrator sign in'],

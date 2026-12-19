@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/api/api-client';
 import type { Collection } from '@/lib/api/api-types';
 import { endpoints } from '@/lib/api/endpoints';
 import { queryKeys } from '@/lib/query-keys';
-import type { ProjectCategory, ProjectListFilters, ProjectSummary } from './projects.types';
+import type { ProjectCategory, ProjectDetail, ProjectListFilters, ProjectSummary } from './projects.types';
 
 export function useFeaturedProjects() {
   return useQuery({
@@ -36,5 +36,12 @@ export function useProjectCategories() {
     queryFn: ({ signal }) => apiClient.get<Collection<ProjectCategory>>(endpoints.projectCategories, { signal }),
     select: (data) => data.items,
     staleTime: 10 * 60_000,
+  });
+}
+
+export function useProject(slug: string) {
+  return useQuery({
+    queryKey: queryKeys.projects.detail(slug),
+    queryFn: ({ signal }) => apiClient.get<ProjectDetail>(endpoints.projects.detail(slug), { signal }),
   });
 }

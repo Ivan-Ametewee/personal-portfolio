@@ -5,6 +5,7 @@ import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { AboutPage } from '@/features/profile/pages/AboutPage';
+import { ProjectDetailPage } from '@/features/projects/pages/ProjectDetailPage';
 import { ProjectsPage } from '@/features/projects/pages/ProjectsPage';
 import { RequireAdmin } from '@/features/auth/RequireAdmin';
 
@@ -13,7 +14,7 @@ const publicRoutes: RouteObject[] = [
   { index: true, element: <HomePage /> },
   { path: 'about', element: <AboutPage /> },
   { path: 'projects', element: <ProjectsPage /> },
-  { path: 'projects/:slug', element: <PlaceholderPage title="Project details" /> },
+  { path: 'projects/:slug', element: <ProjectDetailPage /> },
   { path: 'experience', element: <PlaceholderPage title="Experience" /> },
   { path: 'contact', element: <PlaceholderPage title="Contact" /> },
   { path: '*', element: <NotFoundPage /> },

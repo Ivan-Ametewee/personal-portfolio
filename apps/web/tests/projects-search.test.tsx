@@ -30,8 +30,9 @@ describe('project search', () => {
     await within(catalogue()).findByRole('heading', { name: 'Budget app' });
     fireEvent.change(searchBox(), { target: { value: '  fleet ' } });
     await waitFor(() => expect(router.state.location.search).toBe('?search=fleet'));
+    // Fleet tracker is also in the unfiltered list, so wait for Budget app to leave first.
+    await waitFor(() => expect(within(catalogue()).queryByRole('heading', { name: 'Budget app' })).toBeNull());
     expect(await within(catalogue()).findByRole('heading', { name: 'Fleet tracker' })).toBeTruthy();
-    expect(within(catalogue()).queryByRole('heading', { name: 'Budget app' })).toBeNull();
     expect(searches).toEqual([null, 'fleet']);
     expect(searchBox().value).toBe('  fleet ');
   });

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/api-client';
+import { splitParagraphs } from '@/lib/paragraphs';
 import { endpoints } from '@/lib/api/endpoints';
 import { queryKeys } from '@/lib/query-keys';
 import type { Profile } from './profile.types';
@@ -13,10 +14,7 @@ export function useProfile() {
 
 /** Biography split into paragraphs on blank lines; empty when there is no biography. */
 export function biographyParagraphs(biography: string | null): string[] {
-  return (biography ?? '')
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+  return splitParagraphs(biography);
 }
 
 /** A headline written as 'Role | Role | Role' becomes a list of roles; otherwise a single entry. */
