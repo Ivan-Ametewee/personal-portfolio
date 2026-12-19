@@ -26,7 +26,7 @@ export function ProjectCard({ project, headingLevel: Heading = 'h3' }: { project
       <Heading className="text-xl font-semibold">
         <Link
           to={`/projects/${project.slug}`}
-          className="rounded-sm decoration-primary decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none"
+          className="rounded-sm decoration-primary decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0 focus-visible:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {project.title}
         </Link>
