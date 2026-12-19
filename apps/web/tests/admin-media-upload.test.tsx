@@ -37,6 +37,7 @@ const choose = (file: File) => {
   Object.defineProperty(fileInput(), 'files', { value: [file], configurable: true });
   fireEvent.change(fileInput());
 };
+const describe_ = (text: string) => fireEvent.change(screen.getByLabelText('Alt text'), { target: { value: text } });
 const uploadButton = () => screen.getByRole('button', { name: /^(Upload|Uploading…)$/ }) as HTMLButtonElement;
 
 describe('media upload', () => {
@@ -104,6 +105,7 @@ describe('media upload', () => {
     renderRoute('/admin/media', { session: fakeSession() });
     await screen.findByText('No media yet');
     choose(png());
+    describe_('Diagram');
     fireEvent.click(uploadButton());
     await waitFor(() => expect(uploadButton().disabled).toBe(true));
     expect(uploadButton().textContent).toBe('Uploading…');
@@ -116,11 +118,50 @@ describe('media upload', () => {
     expect(await screen.findByText('Uploaded “diagram.png”.')).toBeTruthy();
   });
 
+  it('requires alt text for images before uploading', async () => {
+    const { uploads } = stubBackend();
+    renderRoute('/admin/media', { session: fakeSession() });
+    await screen.findByText('No media yet');
+    choose(png());
+    describe_('   ');
+    fireEvent.click(uploadButton());
+    expect(screen.getByText('Alternative text is required for images.')).toBeTruthy();
+    const alt = screen.getByLabelText('Alt text');
+    expect(alt.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(alt);
+    expect(uploads).toHaveLength(0);
+    describe_('Diagram');
+    expect(screen.queryByText('Alternative text is required for images.')).toBeNull();
+  });
+
+  it('uploads a PDF without alt text', async () => {
+    const { uploads } = stubBackend();
+    renderRoute('/admin/media', { session: fakeSession() });
+    await screen.findByText('No media yet');
+    choose(new File(['%PDF-1.7'], 'cv.pdf', { type: 'application/pdf' }));
+    fireEvent.click(uploadButton());
+    expect(await screen.findByText('Uploaded “cv.pdf”.')).toBeTruthy();
+    expect(uploads[0]!.altText).toBeUndefined();
+  });
+
+  it('shows the API alt text error on the field', async () => {
+    stubBackend({ status: 400, body: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid', details: [{ field: 'altText', message: 'Must be at most 300 characters.' }], requestId: 'r' } } });
+    renderRoute('/admin/media', { session: fakeSession() });
+    await screen.findByText('No media yet');
+    choose(png());
+    describe_('Diagram');
+    fireEvent.click(uploadButton());
+    expect(await screen.findByText('Must be at most 300 characters.')).toBeTruthy();
+    expect(screen.getByLabelText('Alt text').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('explains a server rejection', async () => {
     stubBackend({ status: 415, body: { success: false, error: { code: 'INVALID_FILE_TYPE', message: 'Unsupported file type. Upload a JPEG, PNG, WebP or PDF file.', requestId: 'r' } } });
     renderRoute('/admin/media', { session: fakeSession() });
     await screen.findByText('No media yet');
     choose(png());
+    describe_('Diagram');
     fireEvent.click(uploadButton());
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('The file was not uploaded.');
