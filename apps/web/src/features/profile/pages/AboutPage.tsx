@@ -4,6 +4,7 @@ import { LoadingState } from '@/components/shared/LoadingState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EducationList } from '@/features/education/components/EducationList';
 import { useEducation } from '@/features/education/education.api';
+import { SkillsSection } from '@/features/skills/components/SkillsSection';
 import { biographyParagraphs, useProfile } from '../profile.api';
 
 function BiographySection() {
@@ -55,6 +56,7 @@ export function AboutPage() {
     <div className="pb-section">
       <PageHeader title="About" />
       <BiographySection />
+      <SkillsSection />
       <EducationSection />
     </div>
   );

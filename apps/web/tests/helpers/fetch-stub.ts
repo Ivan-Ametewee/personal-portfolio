@@ -45,6 +45,18 @@ export const EDUCATION = [
   { id: 'edu-2', institution: 'Accra Academy', qualification: 'WASSCE', specialization: null, grade: null, startDate: null, endDate: '2020-06-30', description: null },
 ];
 
+export const SKILL_CATEGORIES = [
+  { id: 'sc-1', name: 'Programming Languages', description: null, skills: [
+    { id: 's-1', name: 'TypeScript', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE' },
+    { id: 's-2', name: 'Python', description: null, proficiencyLevel: 'PROJECT_EXPERIENCE' },
+  ] },
+  { id: 'sc-2', name: 'Networking and Infrastructure', description: null, skills: [
+    { id: 's-3', name: 'VLANs', description: null, proficiencyLevel: 'WORKING_KNOWLEDGE' },
+    { id: 's-4', name: 'Kubernetes', description: null, proficiencyLevel: 'LEARNING' },
+  ] },
+  { id: 'sc-3', name: 'Empty Category', description: null, skills: [] },
+];
+
 /** Default success data per API path (without the /api/v1 prefix). */
 const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/me': ADMIN_ME,
@@ -57,6 +69,7 @@ const DEFAULT_DATA: Record<string, unknown> = {
   ] },
   '/experience': { items: EXPERIENCE },
   '/education': { items: EDUCATION },
+  '/skill-categories': { items: SKILL_CATEGORIES },
 };
 
 export type Reply = { status: number; body?: unknown; data?: unknown };
