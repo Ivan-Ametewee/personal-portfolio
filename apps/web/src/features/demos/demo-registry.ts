@@ -17,7 +17,8 @@ export const demos: readonly DemoDefinition[] = [
     description: 'Connect to a simulated vehicle, scan for fault codes, watch live sensor data and clear a code.',
     projectSlug: 'autodoc-diagnostics',
     simulationLabel: 'The vehicle is simulated. No real vehicle is connected and no commands are sent.',
-    availability: 'coming-soon',
+    availability: 'available',
+    load: () => import('./components/autodoc/AutoDocDemo'),
   },
   {
     slug: 'ksji-connect',

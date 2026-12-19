@@ -106,8 +106,8 @@ describe('project detail page', () => {
     expect(screen.queryByRole('link', { name: /demo|source|live/i })).toBeNull();
   });
 
-  it('does not link to a demo that is not available yet', async () => {
-    stubApi({ [detailPath]: { status: 200, data: { ...MINIMAL, demo: { enabled: true, type: 'INTERACTIVE', path: '/demos/autodoc' } } } });
+  it('does not link to a demo path that is not registered', async () => {
+    stubApi({ [detailPath]: { status: 200, data: { ...MINIMAL, demo: { enabled: true, type: 'INTERACTIVE', path: '/demos/not-a-demo' } } } });
     renderRoute(detailPath);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('link', { name: 'Open interactive demo' })).toBeNull();
