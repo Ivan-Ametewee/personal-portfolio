@@ -8,6 +8,7 @@ import { EditProjectPage } from '@/features/admin-projects/pages/EditProjectPage
 import { AdminEducationPage } from '@/features/admin-education/pages/AdminEducationPage';
 import { AdminExperiencePage } from '@/features/admin-experience/pages/AdminExperiencePage';
 import { AdminSkillsPage } from '@/features/admin-skills/pages/AdminSkillsPage';
+import { AdminTechnologiesPage } from '@/features/admin-technologies/pages/AdminTechnologiesPage';
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -39,6 +40,7 @@ const adminRoutes: RouteObject[] = [
   { path: 'experience', element: <AdminExperiencePage /> },
   { path: 'education', element: <AdminEducationPage /> },
   { path: 'skills', element: <AdminSkillsPage /> },
+  { path: 'technologies', element: <AdminTechnologiesPage /> },
   { path: 'messages', element: <PlaceholderPage title="Contact inbox" /> },
 ];
 
