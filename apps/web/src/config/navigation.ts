@@ -7,3 +7,12 @@ export const publicNavigation: readonly NavItem[] = [
   { label: 'Experience', to: '/experience' },
   { label: 'Contact', to: '/contact' },
 ];
+
+export type AdminNavItem = NavItem & { end?: boolean };
+
+/** Admin sections; entries are added as each management screen is built. */
+export const adminNavigation: readonly AdminNavItem[] = [
+  { label: 'Dashboard', to: '/admin', end: true },
+  { label: 'Projects', to: '/admin/projects' },
+  { label: 'Messages', to: '/admin/messages' },
+];

@@ -1,4 +1,5 @@
-import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
+import { AdminLayout } from '@/components/layout/AdminLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
@@ -39,7 +40,7 @@ export const routes: RouteObject[] = [
     path: '/admin',
     element: (
       <RequireAdmin>
-        <Outlet />
+        <AdminLayout />
       </RequireAdmin>
     ),
     children: adminRoutes,
