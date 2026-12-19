@@ -41,7 +41,7 @@ describe('RequireAdmin', () => {
   it('lets a verified administrator in, asking the API with the session token', async () => {
     const fetchSpy = stubAdminMe();
     renderAdmin('/admin/projects', fakeSession());
-    expect(await screen.findByRole('heading', { name: 'Projects management' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projects' })).toBeTruthy();
     const [url, init] = fetchSpy.mock.calls[0]!;
     expect(url).toBe('http://api.test/api/v1/admin/me');
     expect(new Headers(init!.headers).get('Authorization')).toBe('Bearer access-token');

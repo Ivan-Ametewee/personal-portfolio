@@ -15,5 +15,10 @@ export const queryKeys = {
     all: ['admin'] as const,
     me: ['admin', 'me'] as const,
     dashboard: ['admin', 'dashboard'] as const,
+    projects: {
+      all: ['admin', 'projects'] as const,
+      list: ['admin', 'projects', 'list'] as const,
+      detail: (id: string) => ['admin', 'projects', 'detail', id] as const,
+    },
   },
 };

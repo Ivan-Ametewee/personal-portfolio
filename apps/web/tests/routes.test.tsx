@@ -29,7 +29,7 @@ describe('routes', () => {
     ['/contact', 'Contact'],
     ['/admin/login', 'Administrator sign in'],
     ['/admin', 'Dashboard'],
-    ['/admin/projects', 'Projects management'],
+    ['/admin/projects', 'Projects'],
     ['/admin/projects/new', 'Create project'],
     ['/admin/projects/0b7c3f0e-1111-4c4c-9a9a-123456789abc/edit', 'Edit project'],
     ['/admin/messages', 'Contact inbox'],
