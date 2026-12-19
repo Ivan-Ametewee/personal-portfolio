@@ -5,6 +5,7 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
+import { usePageMeta } from '@/lib/seo/use-page-meta';
 import { CategoryFilter } from '../components/CategoryFilter';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectSearch } from '../components/ProjectSearch';
@@ -17,6 +18,11 @@ export function ProjectsPage() {
   const filtered = Boolean(category || search);
   const projects = useProjects({ category, search });
   const categories = useProjectCategories();
+  usePageMeta({
+    title: 'Projects',
+    path: '/projects',
+    description: 'Mobile, web, automation and networking projects, including prototypes and work in progress.',
+  });
 
   // Each filter change is a history entry, so Back undoes it; typing a search replaces instead.
   const updateFilter = useCallback(

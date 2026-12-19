@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/shared/PageHeader';
 import { contactMethods } from '@/features/profile/contact-methods';
 import { useProfile } from '@/features/profile/profile.api';
+import { usePageMeta } from '@/lib/seo/use-page-meta';
 import { ContactForm } from '../components/ContactForm';
 
 function OtherContactMethods() {
@@ -30,6 +31,7 @@ function OtherContactMethods() {
 }
 
 export function ContactPage() {
+  usePageMeta({ title: 'Contact', path: '/contact', description: 'Send a message about a project, a role or a collaboration.' });
   return (
     <div className="pb-section">
       <PageHeader title="Contact" description="Questions about a project, a role or a collaboration are welcome. Messages are read personally." />

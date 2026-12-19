@@ -2,11 +2,13 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { usePageMeta } from '@/lib/seo/use-page-meta';
 import { ExperienceEntry } from '../components/ExperienceEntry';
 import { useExperience } from '../experience.api';
 
 export function ExperiencePage() {
   const experience = useExperience();
+  usePageMeta({ title: 'Experience', path: '/experience', description: 'Roles, internships and service, most recent first.' });
 
   return (
     <div className="pb-section">

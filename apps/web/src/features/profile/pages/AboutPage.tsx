@@ -3,6 +3,7 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EducationList } from '@/features/education/components/EducationList';
+import { usePageMeta } from '@/lib/seo/use-page-meta';
 import { useEducation } from '@/features/education/education.api';
 import { SkillsSection } from '@/features/skills/components/SkillsSection';
 import { biographyParagraphs, useProfile } from '../profile.api';
@@ -52,6 +53,7 @@ function EducationSection() {
 }
 
 export function AboutPage() {
+  usePageMeta({ title: 'About', path: '/about', description: 'Background, skills and education.' });
   return (
     <div className="pb-section">
       <PageHeader title="About" />

@@ -14,6 +14,7 @@ export default defineConfig({
       VITE_API_BASE_URL: 'http://api.test/api/v1',
       VITE_SUPABASE_URL: 'http://supabase.test',
       VITE_SUPABASE_ANON_KEY: 'sb_publishable_test',
+      VITE_APP_URL: 'https://portfolio.test/',
     },
   },
 });
