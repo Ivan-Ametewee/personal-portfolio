@@ -1,11 +1,12 @@
 import { AuthApiError, AuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { AppProviders } from '@/app/providers';
 import { routes } from '@/app/routes';
 import { signInErrorMessage } from '@/features/auth/sign-in-error';
 import { ADMIN_EMAIL, CORRECT_PASSWORD, createFakeAuth, fakeSession } from './helpers/fake-auth';
+import { stubAdminMe } from './helpers/fetch-stub';
 
 function renderLogin(session: Session | null = null, state?: unknown) {
   const auth = createFakeAuth(session);
@@ -25,6 +26,10 @@ async function submit(email: string, password: string) {
 }
 
 describe('LoginPage', () => {
+  beforeEach(() => {
+    stubAdminMe();
+  });
+
   it('offers labelled email and password fields for password managers', async () => {
     renderLogin();
     const email = (await screen.findByLabelText('Email')) as HTMLInputElement;

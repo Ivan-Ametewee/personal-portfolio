@@ -2,6 +2,7 @@ import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { RequireAdmin } from '@/features/auth/RequireAdmin';
 
 /** Public pages. Wrapped by the public layout once it exists. */
 const publicRoutes: RouteObject[] = [
@@ -14,7 +15,7 @@ const publicRoutes: RouteObject[] = [
   { path: '*', element: <NotFoundPage /> },
 ];
 
-/** Admin pages share one parent route so a session guard can wrap them all in one place. */
+/** Admin pages share one parent route, guarded by RequireAdmin. */
 const adminRoutes: RouteObject[] = [
   { index: true, element: <PlaceholderPage title="Dashboard" /> },
   { path: 'projects', element: <PlaceholderPage title="Projects management" /> },
@@ -27,5 +28,13 @@ export const routes: RouteObject[] = [
   { path: '/', element: <Outlet />, children: publicRoutes },
   { path: '/admin/login', element: <LoginPage /> },
   { path: '/login', element: <Navigate to="/admin/login" replace /> },
-  { path: '/admin', element: <Outlet />, children: adminRoutes },
+  {
+    path: '/admin',
+    element: (
+      <RequireAdmin>
+        <Outlet />
+      </RequireAdmin>
+    ),
+    children: adminRoutes,
+  },
 ];

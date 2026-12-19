@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthProvider, useAuth } from '@/features/auth/auth-provider';
+import { AppProviders } from '@/app/providers';
+import { useAuth } from '@/features/auth/auth-provider';
 import { apiClient } from '@/lib/api/api-client';
 import { endpoints } from '@/lib/api/endpoints';
 import { getSupabase } from '@/lib/supabase/supabase-client';
@@ -21,9 +22,9 @@ describe('AuthProvider', () => {
   it('restores a stored session', async () => {
     const { client } = createFakeAuth(fakeSession());
     render(
-      <AuthProvider client={client}>
+      <AppProviders authClient={client}>
         <Status />
-      </AuthProvider>,
+      </AppProviders>,
     );
     expect(screen.getByText('loading')).toBeTruthy();
     expect(await screen.findByText('authenticated as admin@example.com')).toBeTruthy();
@@ -32,9 +33,9 @@ describe('AuthProvider', () => {
   it('reports no session as unauthenticated', async () => {
     const { client } = createFakeAuth(null);
     render(
-      <AuthProvider client={client}>
+      <AppProviders authClient={client}>
         <Status />
-      </AuthProvider>,
+      </AppProviders>,
     );
     expect(await screen.findByText('unauthenticated')).toBeTruthy();
   });
@@ -42,9 +43,9 @@ describe('AuthProvider', () => {
   it('follows sign-out and expiry events', async () => {
     const { client, emit } = createFakeAuth(fakeSession());
     render(
-      <AuthProvider client={client}>
+      <AppProviders authClient={client}>
         <Status />
-      </AuthProvider>,
+      </AppProviders>,
     );
     await screen.findByText(/^authenticated/);
     act(() => emit('SIGNED_OUT', null));
@@ -57,9 +58,9 @@ describe('AuthProvider', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('{"success":true,"data":{}}', { status: 200 }));
     render(
-      <AuthProvider client={client}>
+      <AppProviders authClient={client}>
         <Status />
-      </AuthProvider>,
+      </AppProviders>,
     );
     await screen.findByText(/^authenticated/);
     await apiClient.get(endpoints.admin.me);

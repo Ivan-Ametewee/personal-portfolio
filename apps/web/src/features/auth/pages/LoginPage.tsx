@@ -3,8 +3,13 @@ import { Navigate, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '../auth-provider';
+import { type SignOutReason, useAuth } from '../auth-provider';
 import { signInErrorMessage } from '../sign-in-error';
+
+const SIGN_OUT_MESSAGES: Record<SignOutReason, string> = {
+  'not-admin': 'This account does not have administrator access.',
+  'session-expired': 'Your session has expired. Please sign in again.',
+};
 
 /** Where to go after signing in: the admin page that sent the visitor here, else the dashboard. */
 function redirectTarget(state: unknown): string {
@@ -13,7 +18,7 @@ function redirectTarget(state: unknown): string {
 }
 
 export function LoginPage() {
-  const { status, signIn } = useAuth();
+  const { status, signIn, signOutReason } = useAuth();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -43,6 +48,11 @@ export function LoginPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Administrator sign in</h1>
         <p className="mt-2 text-sm text-neutral-600">Sign in to manage portfolio content.</p>
         <form className="mt-8 space-y-5" onSubmit={handleSubmit} aria-busy={submitting}>
+          {!error && signOutReason && (
+            <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {SIGN_OUT_MESSAGES[signOutReason]}
+            </p>
+          )}
           {error && (
             <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {error}

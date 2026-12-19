@@ -3,12 +3,16 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { AppProviders } from '@/app/providers';
 import { routes } from '@/app/routes';
-import { createFakeAuth } from './helpers/fake-auth';
+import { createFakeAuth, fakeSession } from './helpers/fake-auth';
+import { stubAdminMe } from './helpers/fetch-stub';
 
+/** Admin pages render for a signed-in administrator; everything else for an anonymous visitor. */
 function renderAt(path: string) {
+  const asAdmin = path.startsWith('/admin') && path !== '/admin/login';
+  if (asAdmin) stubAdminMe();
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
-    <AppProviders authClient={createFakeAuth().client}>
+    <AppProviders authClient={createFakeAuth(asAdmin ? fakeSession() : null).client}>
       <RouterProvider router={router} />
     </AppProviders>,
   );
