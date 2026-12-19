@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { manifest } from '../pwa.manifest';
+import { manifest } from '../pwa.config';
 
 const root = resolve(__dirname, '..');
 const pngSize = (file: string) => {
@@ -34,5 +34,23 @@ describe('web app manifest', () => {
       expect(html).toContain(`href="${href}"`);
       expect(existsSync(resolve(root, 'public', href.slice(1)))).toBe(true);
     }
+  });
+});
+
+describe('application shell caching', () => {
+  it('precaches scripts, styles, fonts and icons, and removes outdated precaches', async () => {
+    const { workbox } = await import('../pwa.config');
+    const pattern = workbox!.globPatterns![0]!;
+    for (const ext of ['js', 'css', 'html', 'woff2', 'png']) expect(pattern).toContain(ext);
+    expect(workbox!.cleanupOutdatedCaches).toBe(true);
+  });
+
+  it('serves the shell for app routes but never for API paths', async () => {
+    const { workbox } = await import('../pwa.config');
+    expect(workbox!.navigateFallback).toBe('/index.html');
+    const denied = (path: string) => workbox!.navigateFallbackDenylist!.some((re) => re.test(path));
+    expect(denied('/api/v1/projects')).toBe(true);
+    expect(denied('/projects/regipay')).toBe(false);
+    expect(denied('/admin')).toBe(false);
   });
 });

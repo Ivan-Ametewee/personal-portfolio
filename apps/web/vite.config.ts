@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
-import { manifest } from './pwa.manifest';
+import { manifest, workbox } from './pwa.config';
 
 export default defineConfig({
   plugins: [
@@ -13,7 +13,9 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: 'auto',
       manifest,
-      includeAssets: ['favicon-48x48.png', 'apple-touch-icon-180x180.png'],
+      workbox,
+      // Icons are already matched by the precache glob patterns.
+      includeManifestIcons: false,
       devOptions: { enabled: false },
     }),
   ],

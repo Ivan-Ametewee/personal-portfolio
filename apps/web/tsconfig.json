@@ -21,6 +21,6 @@
     "src",
     "tests",
     "vite.config.ts",
-    "pwa.manifest.ts"
+    "pwa.config.ts"
   ]
 }
