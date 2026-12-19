@@ -9,5 +9,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "tests", "vite.config.ts", "pwa.config.ts"]
+  "include": ["src", "tests", "vite.config.ts", "pwa.config.ts", "playwright.config.ts", "e2e"]
 }

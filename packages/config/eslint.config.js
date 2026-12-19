@@ -7,7 +7,18 @@ import tseslint from 'typescript-eslint';
 
 /** Rules for all TypeScript and JavaScript in Node workspaces. */
 export const base = [
-  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/generated/**', '**/dev-dist/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/dist-e2e/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/generated/**',
+      '**/dev-dist/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -1,5 +1,8 @@
 pnpm-lock.yaml
 **/dist/
+**/dist-e2e/
+**/playwright-report/
+**/test-results/
 **/coverage/
 **/src/generated/
 # Specification documents supplied with the project are kept exactly as written.
