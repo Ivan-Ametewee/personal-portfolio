@@ -51,6 +51,10 @@ const DEFAULT_DATA: Record<string, unknown> = {
   '/profile': PROFILE,
   '/projects/featured': { items: [PROJECT_SUMMARY] },
   '/projects': { items: [PROJECT_SUMMARY] },
+  '/project-categories': { items: [
+    { id: 'cat-1', name: 'Software Engineering', slug: 'software-engineering', description: null },
+    { id: 'cat-2', name: 'Networking', slug: 'networking', description: null },
+  ] },
   '/experience': { items: EXPERIENCE },
   '/education': { items: EDUCATION },
 };

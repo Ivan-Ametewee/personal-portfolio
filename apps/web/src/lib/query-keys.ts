@@ -3,10 +3,11 @@ export const queryKeys = {
   profile: ['profile'] as const,
   experience: ['experience'] as const,
   education: ['education'] as const,
+  projectCategories: ['project-categories'] as const,
   projects: {
     all: ['projects'] as const,
     featured: ['projects', 'featured'] as const,
-    list: () => ['projects', 'list'] as const,
+    list: (filters: object = {}) => ['projects', 'list', filters] as const,
   },
   admin: {
     all: ['admin'] as const,

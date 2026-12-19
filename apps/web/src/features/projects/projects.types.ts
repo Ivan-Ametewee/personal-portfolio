@@ -16,3 +16,9 @@ export type ProjectSummary = {
   startDate: string | null;
   endDate: string | null;
 };
+
+/** Item of GET /project-categories. */
+export type ProjectCategory = { id: string; name: string; slug: string; description: string | null };
+
+/** Catalogue filters, mirrored in the page URL. */
+export type ProjectListFilters = { category?: string };
