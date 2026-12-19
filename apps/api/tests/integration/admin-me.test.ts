@@ -45,3 +45,20 @@ describe('GET /api/v1/admin/me', () => {
     expect((await request(app).get('/api/v1/admin/nope')).status).toBe(401);
   });
 });
+
+describe('admin response caching', () => {
+  it.each([
+    ['an administrator', 'Bearer admin-token', 200],
+    ['a non-administrator', 'Bearer user-token', 403],
+    ['an invalid token', 'Bearer nope', 401],
+  ])('marks the response to %s as no-store', async (_who, header, status) => {
+    const res = await request(app).get('/api/v1/admin/me').set('Authorization', header);
+    expect(res.status).toBe(status);
+    expect(res.headers['cache-control']).toBe('no-store');
+  });
+
+  it('leaves public responses cacheable', async () => {
+    const res = await request(app).get('/api/v1/health');
+    expect(res.headers['cache-control']).toBeUndefined();
+  });
+});

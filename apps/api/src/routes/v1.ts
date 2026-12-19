@@ -10,6 +10,7 @@ import { createSkillCategoriesRouter, createSkillsRouter } from '../modules/skil
 import { createContactMessagesRouter } from '../modules/contact-messages/contact-messages.routes.js';
 import type { AppConfig } from '../app.js';
 import { createRateLimit } from '../common/middleware/rate-limit.js';
+import { noStore } from '../common/middleware/no-store.js';
 import { adminGuard } from '../common/middleware/require-admin.js';
 import { createAdminRouter } from '../modules/admin/admin.routes.js';
 import type { AppServices } from '../services.js';
@@ -40,6 +41,7 @@ export function createV1Router(services: AppServices, config: AppConfig): Router
     ),
   );
   // Every /admin route requires a verified token and an active administrator.
-  router.use('/admin', ...adminGuard(services.auth, services.admin), createAdminRouter(services));
+  // Responses, including 401/403, are private and must never be cached.
+  router.use('/admin', noStore, ...adminGuard(services.auth, services.admin), createAdminRouter(services));
   return router;
 }
