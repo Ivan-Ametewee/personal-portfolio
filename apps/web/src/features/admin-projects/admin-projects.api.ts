@@ -1,4 +1,5 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import type { TechnologyCategory } from '@/features/projects/projects.types';
 import { apiClient } from '@/lib/api/api-client';
 import type { Collection } from '@/lib/api/api-types';
 import { endpoints } from '@/lib/api/endpoints';
@@ -15,5 +16,16 @@ export function useAdminProjects() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     select: (data) => data.pages.flatMap((page) => page.items),
+  });
+}
+
+export type TechnologyOption = { id: string; name: string; slug: string; category: TechnologyCategory };
+
+/** Technologies to choose from in the project form (public list, alphabetical). */
+export function useTechnologyOptions() {
+  return useQuery({
+    queryKey: queryKeys.technologies,
+    queryFn: ({ signal }) => apiClient.get<Collection<TechnologyOption>>(endpoints.technologies, { signal }),
+    select: (data) => data.items,
   });
 }

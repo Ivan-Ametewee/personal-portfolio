@@ -5,6 +5,7 @@ export const queryKeys = {
   education: ['education'] as const,
   projectCategories: ['project-categories'] as const,
   skillCategories: ['skill-categories'] as const,
+  technologies: ['technologies'] as const,
   projects: {
     all: ['projects'] as const,
     featured: ['projects', 'featured'] as const,
