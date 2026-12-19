@@ -35,7 +35,8 @@ export const demos: readonly DemoDefinition[] = [
     description: 'Record sales and expenses for a sample business, check the cash position and ask a question about the numbers.',
     projectSlug: 'foresight-financial-copilot',
     simulationLabel: 'The business and its figures are made up. This is not an accounting service.',
-    availability: 'coming-soon',
+    availability: 'available',
+    load: () => import('./components/foresight/ForeSightDemo'),
   },
   {
     slug: 'network-monitoring',
