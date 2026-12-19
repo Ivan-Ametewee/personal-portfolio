@@ -21,4 +21,4 @@ export type ProjectSummary = {
 export type ProjectCategory = { id: string; name: string; slug: string; description: string | null };
 
 /** Catalogue filters, mirrored in the page URL. */
-export type ProjectListFilters = { category?: string };
+export type ProjectListFilters = { category?: string; search?: string };

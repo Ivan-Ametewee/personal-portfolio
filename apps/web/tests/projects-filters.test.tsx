@@ -59,7 +59,7 @@ describe('project category filters', () => {
   it('explains an empty filter result and can show every project', async () => {
     stubCatalogue();
     const { router } = renderRoute('/projects?category=unused');
-    expect(await within(catalogue()).findByText('No projects match this filter')).toBeTruthy();
+    expect(await within(catalogue()).findByText('No matching projects')).toBeTruthy();
     fireEvent.click(within(catalogue()).getByRole('button', { name: 'Show all projects' }));
     expect(await within(catalogue()).findByRole('heading', { name: 'Web thing' })).toBeTruthy();
     expect(router.state.location.search).toBe('');
