@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { DemoDefinition } from '@/features/demos/demo.types';
 import { stubApi } from './helpers/fetch-stub';
@@ -46,7 +46,10 @@ describe('demo routing', () => {
     expect(await screen.findByText('Sample simulation running')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Sample demo' })).toBeTruthy();
     expect(screen.getByRole('note').textContent).toContain('Simulated data. Nothing here is real.');
-    expect(screen.getByRole('link', { name: 'Back to the Sample project' }).getAttribute('href')).toBe('/projects/sample-project');
+    const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    expect(crumbs.getByRole('link', { name: 'Projects' }).getAttribute('href')).toBe('/projects');
+    expect(crumbs.getByRole('link', { name: 'Sample project' }).getAttribute('href')).toBe('/projects/sample-project');
+    expect(crumbs.getByText('Demo').getAttribute('aria-current')).toBe('page');
     expect(document.title).toContain('Sample demo');
   });
 
@@ -64,6 +67,22 @@ describe('demo routing', () => {
     renderRoute(`/demos/${slug}`);
     expect((await screen.findByRole('alert')).textContent).toContain('The demo could not load');
     expect(screen.getByRole('link', { name: 'project case study' }).getAttribute('href')).toBe(`/projects/${slug}-project`);
+  });
+
+  it('returns to the project page from the demo', async () => {
+    stubApi({ '/projects/sample-project': { status: 404 } });
+    const { router } = renderRoute('/demos/sample');
+    await screen.findByText('Sample simulation running');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Sample project' }));
+    expect(router.state.location.pathname).toBe('/projects/sample-project');
+    // Until the project is published its page is a not-found page that still offers the catalogue.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Project not found' })).toBeTruthy();
+  });
+
+  it('treats the bare demos path as not found', async () => {
+    stubApi();
+    renderRoute('/demos');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
   });
 
   it('shows a friendly not-found page for unknown demos', async () => {

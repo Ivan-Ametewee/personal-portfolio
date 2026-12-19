@@ -7,9 +7,25 @@ import type { DemoDefinition } from '../demo.types';
 export function DemoLayout({ demo, children }: { demo: DemoDefinition; children: ReactNode }) {
   return (
     <article aria-labelledby="demo-title" className="container-page pt-12 pb-section">
-      <Link to={`/projects/${demo.projectSlug}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-        Back to the {demo.name} project
-      </Link>
+      <nav aria-label="Breadcrumb">
+        <ol className="flex flex-wrap items-center gap-x-2 text-sm">
+          <li>
+            <Link to="/projects" className="font-medium text-primary underline-offset-4 hover:underline">
+              Projects
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-muted-foreground">/</li>
+          <li>
+            <Link to={`/projects/${demo.projectSlug}`} className="font-medium text-primary underline-offset-4 hover:underline">
+              {demo.name} project
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-muted-foreground">/</li>
+          <li aria-current="page" className="text-muted-foreground">
+            Demo
+          </li>
+        </ol>
+      </nav>
       <h1 id="demo-title" className="mt-6 text-4xl font-semibold">
         {demo.name} demo
       </h1>
