@@ -13,6 +13,7 @@ export type AdminNavItem = NavItem & { end?: boolean };
 /** Admin sections; entries are added as each management screen is built. */
 export const adminNavigation: readonly AdminNavItem[] = [
   { label: 'Dashboard', to: '/admin', end: true },
+  { label: 'Profile', to: '/admin/profile' },
   { label: 'Projects', to: '/admin/projects' },
   { label: 'Experience', to: '/admin/experience' },
   { label: 'Education', to: '/admin/education' },

@@ -11,6 +11,7 @@ import { AdminTechnologiesPage } from '@/features/admin-technologies/pages/Admin
 import { InboxPage } from '@/features/admin-messages/pages/InboxPage';
 import { MessageDetailPage } from '@/features/admin-messages/pages/MessageDetailPage';
 import { MediaLibraryPage } from '@/features/admin-media/pages/MediaLibraryPage';
+import { ProfileEditorPage } from '@/features/admin-profile/pages/ProfileEditorPage';
 import { AdminProjectsPage } from '@/features/admin-projects/pages/AdminProjectsPage';
 import { DashboardPage } from '@/features/admin-dashboard/DashboardPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -39,6 +40,7 @@ const adminRoutes: RouteObject[] = [
   { path: 'projects', element: <AdminProjectsPage /> },
   { path: 'projects/new', element: <CreateProjectPage /> },
   { path: 'projects/:id/edit', element: <EditProjectPage /> },
+  { path: 'profile', element: <ProfileEditorPage /> },
   { path: 'experience', element: <AdminExperiencePage /> },
   { path: 'education', element: <AdminEducationPage /> },
   { path: 'skills', element: <AdminSkillsPage /> },

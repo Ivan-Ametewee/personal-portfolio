@@ -19,6 +19,7 @@ export const endpoints = {
   admin: {
     me: '/admin/me',
     dashboard: '/admin/dashboard',
+    profile: '/admin/profile',
     projects: {
       list: '/admin/projects',
       detail: (projectId: string) => `/admin/projects/${id(projectId)}`,
