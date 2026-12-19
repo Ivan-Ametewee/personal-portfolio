@@ -5,13 +5,14 @@ import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { AboutPage } from '@/features/profile/pages/AboutPage';
+import { ProjectsPage } from '@/features/projects/pages/ProjectsPage';
 import { RequireAdmin } from '@/features/auth/RequireAdmin';
 
 /** Public pages, rendered inside the shared public layout. */
 const publicRoutes: RouteObject[] = [
   { index: true, element: <HomePage /> },
   { path: 'about', element: <AboutPage /> },
-  { path: 'projects', element: <PlaceholderPage title="Projects" /> },
+  { path: 'projects', element: <ProjectsPage /> },
   { path: 'projects/:slug', element: <PlaceholderPage title="Project details" /> },
   { path: 'experience', element: <PlaceholderPage title="Experience" /> },
   { path: 'contact', element: <PlaceholderPage title="Contact" /> },

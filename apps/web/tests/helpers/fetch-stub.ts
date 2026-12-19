@@ -50,6 +50,7 @@ const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/me': ADMIN_ME,
   '/profile': PROFILE,
   '/projects/featured': { items: [PROJECT_SUMMARY] },
+  '/projects': { items: [PROJECT_SUMMARY] },
   '/experience': { items: EXPERIENCE },
   '/education': { items: EDUCATION },
 };

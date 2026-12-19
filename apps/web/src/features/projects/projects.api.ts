@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/api-client';
 import type { Collection } from '@/lib/api/api-types';
 import { endpoints } from '@/lib/api/endpoints';
@@ -10,5 +10,19 @@ export function useFeaturedProjects() {
     queryKey: queryKeys.projects.featured,
     queryFn: ({ signal }) => apiClient.get<Collection<ProjectSummary>>(endpoints.projects.featured, { signal }),
     select: (data) => data.items,
+  });
+}
+
+export const PROJECTS_PAGE_SIZE = 12;
+
+/** Published catalogue, loaded a page at a time with the API's cursor. */
+export function useProjects() {
+  return useInfiniteQuery({
+    queryKey: queryKeys.projects.list(),
+    queryFn: ({ pageParam, signal }) =>
+      apiClient.get<Collection<ProjectSummary>>(endpoints.projects.list, { query: { limit: PROJECTS_PAGE_SIZE, cursor: pageParam }, signal }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    select: (data) => data.pages.flatMap((page) => page.items),
   });
 }

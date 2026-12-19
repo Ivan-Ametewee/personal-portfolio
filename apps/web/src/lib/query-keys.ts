@@ -6,6 +6,7 @@ export const queryKeys = {
   projects: {
     all: ['projects'] as const,
     featured: ['projects', 'featured'] as const,
+    list: () => ['projects', 'list'] as const,
   },
   admin: {
     all: ['admin'] as const,
