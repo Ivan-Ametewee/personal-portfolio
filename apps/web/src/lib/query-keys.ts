@@ -14,5 +14,6 @@ export const queryKeys = {
   admin: {
     all: ['admin'] as const,
     me: ['admin', 'me'] as const,
+    dashboard: ['admin', 'dashboard'] as const,
   },
 };
