@@ -3,6 +3,7 @@ import { contactMessageAdminPaths } from './admin-contact-messages.js';
 import { createEducationSchema, updateEducationSchema } from '../../modules/admin-education/admin-education.schema.js';
 import { createExperienceSchema, updateExperienceSchema } from '../../modules/admin-experience/admin-experience.schema.js';
 import { listMediaQuerySchema, uploadMediaFieldsSchema } from '../../modules/admin-media/admin-media.schema.js';
+import { updateProfileSchema } from '../../modules/admin-profile/admin-profile.schema.js';
 import { createProjectSchema, listAdminProjectsQuerySchema, updateProjectSchema } from '../../modules/admin-projects/admin-projects.schema.js';
 import { createSkillSchema, updateSkillSchema } from '../../modules/admin-skills/admin-skills.schema.js';
 import { createTechnologySchema, updateTechnologySchema } from '../../modules/admin-technologies/admin-technologies.schema.js';
@@ -63,6 +64,16 @@ export const adminPaths: OpenApiPaths = {
     get: op('Admin', 'adminDashboard', 'Dashboard summary', {
       description: 'Counts calculated live from PostgreSQL.',
       responses: { '200': jsonResponse('Summary counts.', success(ref('DashboardSummary'))), ...errors(401, 403, 500) },
+    }),
+  },
+  '/api/v1/admin/profile': {
+    get: op('Admin: Content', 'adminGetProfile', 'Editable profile', {
+      responses: { '200': jsonResponse('The profile shown on the public site.', success(ref('AdminProfile'))), ...errors(401, 403, 404, 500) },
+    }),
+    patch: op('Admin: Content', 'adminUpdateProfile', 'Update the profile', {
+      description: 'Only supplied fields change; null clears an optional field. Returns 404 until a profile exists.',
+      requestBody: jsonBody(updateProfileSchema),
+      responses: { '200': jsonResponse('Updated.', success(ref('AdminProfile'))), ...errors(400, 401, 403, 404, 500) },
     }),
   },
   '/api/v1/admin/projects': {

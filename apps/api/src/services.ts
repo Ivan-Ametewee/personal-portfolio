@@ -47,6 +47,8 @@ import {
   type ProjectCategoryService,
 } from './modules/project-categories/project-categories.service.js';
 import { createProfileRepository } from './modules/profile/profile.repository.js';
+import { createAdminProfileRepository } from './modules/admin-profile/admin-profile.repository.js';
+import { type AdminProfileService, createAdminProfileService } from './modules/admin-profile/admin-profile.service.js';
 import { createProfileService, type ProfileService } from './modules/profile/profile.service.js';
 import { createProjectRepository } from './modules/projects/projects.repository.js';
 import { createProjectService, type ProjectService } from './modules/projects/projects.service.js';
@@ -63,6 +65,7 @@ export interface AppServices {
   adminContactMessages: AdminContactMessageService;
   adminDashboard: AdminDashboardService;
   adminMedia: AdminMediaService;
+  adminProfile: AdminProfileService;
   health: HealthService;
   profile: ProfileService;
   projects: ProjectService;
@@ -92,6 +95,7 @@ export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_
     adminMedia: createAdminMediaService(createAdminMediaRepository(), mediaStorage, {
       maxUploadBytes: env.MEDIA_MAX_UPLOAD_BYTES,
     }),
+    adminProfile: createAdminProfileService(createAdminProfileRepository()),
     health: createHealthService(),
     profile: createProfileService(createProfileRepository()),
     projects: createProjectService(createProjectRepository(), resolveUrl),
