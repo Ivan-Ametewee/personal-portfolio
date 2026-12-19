@@ -5,7 +5,7 @@ import type { Collection } from '@/lib/api/api-types';
 import { endpoints } from '@/lib/api/endpoints';
 import { queryKeys } from '@/lib/query-keys';
 import type { AdminProject, AdminProjectListItem } from './admin-projects.types';
-import { type ProjectFormValues, toCreateProjectBody } from './project-form.schema';
+import { type ProjectFormValues, toCreateProjectBody, toUpdateProjectBody } from './project-form.schema';
 
 const PAGE_SIZE = 50;
 
@@ -45,5 +45,29 @@ export function useCreateProject() {
   return useMutation({
     mutationFn: (values: ProjectFormValues) => apiClient.post<AdminProject>(endpoints.admin.projects.list, toCreateProjectBody(values)),
     onSuccess: () => invalidateProjectQueries(queryClient),
+  });
+}
+
+export function useAdminProject(id: string) {
+  return useQuery({
+    queryKey: queryKeys.admin.projects.detail(id),
+    queryFn: ({ signal }) => apiClient.get<AdminProject>(endpoints.admin.projects.detail(id), { signal }),
+  });
+}
+
+/** PATCHes only the fields that differ from `initial`; resolves to null when nothing changed. */
+export function useUpdateProject(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ values, initial }: { values: ProjectFormValues; initial: ProjectFormValues }) => {
+      const body = toUpdateProjectBody(values, initial);
+      if (Object.keys(body).length === 0) return null;
+      return apiClient.patch<AdminProject>(endpoints.admin.projects.detail(id), body);
+    },
+    onSuccess: async (project) => {
+      if (!project) return;
+      queryClient.setQueryData(queryKeys.admin.projects.detail(id), project);
+      await invalidateProjectQueries(queryClient);
+    },
   });
 }
