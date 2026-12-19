@@ -8,7 +8,8 @@ export const demos: readonly DemoDefinition[] = [
     description: 'Register for an event, pick a ticket and walk through a payment that succeeds or fails.',
     projectSlug: 'regipay-event-registration',
     simulationLabel: 'Payments are simulated. No Paystack transaction is made and no card details are collected.',
-    availability: 'coming-soon',
+    availability: 'available',
+    load: () => import('./components/regipay/RegiPayDemo'),
   },
   {
     slug: 'autodoc',
