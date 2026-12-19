@@ -54,3 +54,46 @@ describe('application shell caching', () => {
     expect(denied('/admin')).toBe(false);
   });
 });
+
+describe('public API caching', () => {
+  const API = 'https://api.example.com/api/v1';
+  const STORAGE = 'https://abc.supabase.co';
+
+  async function routes() {
+    const { runtimeCaching } = await import('../pwa.config');
+    return runtimeCaching(`${API}/`, STORAGE);
+  }
+  const pattern = (route: { urlPattern: unknown }) => route.urlPattern as RegExp;
+
+  it('caches public read endpoints, network first, with a bounded lifetime', async () => {
+    const [api] = await routes();
+    expect(api).toMatchObject({ handler: 'NetworkFirst', method: 'GET', options: { cacheName: 'public-api', networkTimeoutSeconds: 5 } });
+    expect(api!.options!.expiration).toEqual({ maxEntries: 60, maxAgeSeconds: 604800 });
+    expect(api!.options!.cacheableResponse).toEqual({ statuses: [200] });
+    for (const path of ['/profile', '/projects', '/projects?category=web&cursor=abc', '/projects/featured', '/projects/regipay', '/project-categories', '/technologies', '/experience', '/education', '/skills', '/skill-categories']) {
+      expect(pattern(api!).test(API + path), path).toBe(true);
+    }
+  });
+
+  it('never matches admin, contact, health or other origins', async () => {
+    const all = await routes();
+    const urls = [
+      `${API}/admin/me`, `${API}/admin/projects`, `${API}/admin/contact-messages`, `${API}/admin/profile`,
+      `${API}/contact-messages`, `${API}/health`, `${API}/projects/regipay/extra`, 'https://evil.example/api/v1/profile',
+      `${STORAGE}/auth/v1/token?grant_type=password`, `${STORAGE}/storage/v1/object/private/file.png`,
+    ];
+    for (const url of urls) expect(all.some((r) => pattern(r).test(url)), url).toBe(false);
+  });
+
+  it('caches public Supabase media and nothing is queued for replay', async () => {
+    const all = await routes();
+    expect(all[1]).toMatchObject({ handler: 'StaleWhileRevalidate', options: { cacheName: 'public-media' } });
+    expect(pattern(all[1]!).test(`${STORAGE}/storage/v1/object/public/portfolio-media/a.png`)).toBe(true);
+    for (const route of all) expect(route.options).not.toHaveProperty('backgroundSync');
+  });
+
+  it('adds no runtime routes when the URLs are not configured', async () => {
+    const { runtimeCaching } = await import('../pwa.config');
+    expect(runtimeCaching(undefined, ' ')).toEqual([]);
+  });
+});

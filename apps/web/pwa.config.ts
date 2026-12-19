@@ -31,3 +31,55 @@ export const workbox: VitePWAOptions['workbox'] = {
   navigateFallbackDenylist: [/^\/api\//],
   cleanupOutdatedCaches: true,
 };
+
+type RuntimeCaching = NonNullable<NonNullable<VitePWAOptions['workbox']>['runtimeCaching']>;
+
+/** Public read endpoints whose responses may be kept for offline reading. Everything else, including
+ * /admin, /contact-messages and /health, is not matched and always goes to the network. */
+const PUBLIC_API_PATHS = '(?:profile|projects(?:/[^/?#]+)?|project-categories|technologies|experience|education|skills|skill-categories)';
+
+const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+const trimSlash = (value: string) => value.trim().replace(/\/+$/, '');
+
+/**
+ * Runtime caching for data that comes from other origins.
+ *
+ * Freshness policy:
+ * - Public API GET responses are network-first: the live response is always used when the API answers
+ *   within 5 seconds. The cached copy is only served when the network fails or times out, is kept for
+ *   at most 7 days and at most 60 responses, and only successful (200) responses are stored.
+ * - Public media from Supabase Storage is stale-while-revalidate: shown from cache and refreshed in the
+ *   background, at most 60 files for 30 days.
+ * No route uses background sync, so failed requests such as contact submissions are never queued or
+ * replayed. Workbox only caches GET requests.
+ */
+export function runtimeCaching(apiBaseUrl: string | undefined, supabaseUrl: string | undefined): RuntimeCaching {
+  const routes: RuntimeCaching = [];
+  if (apiBaseUrl?.trim()) {
+    routes.push({
+      urlPattern: new RegExp(`^${escape(trimSlash(apiBaseUrl))}/${PUBLIC_API_PATHS}/?(?:\\?.*)?$`),
+      handler: 'NetworkFirst',
+      method: 'GET',
+      options: {
+        cacheName: 'public-api',
+        networkTimeoutSeconds: 5,
+        expiration: { maxEntries: 60, maxAgeSeconds: 7 * 24 * 60 * 60 },
+        cacheableResponse: { statuses: [200] },
+      },
+    });
+  }
+  if (supabaseUrl?.trim()) {
+    routes.push({
+      urlPattern: new RegExp(`^${escape(trimSlash(supabaseUrl))}/storage/v1/object/public/`),
+      handler: 'StaleWhileRevalidate',
+      method: 'GET',
+      options: {
+        cacheName: 'public-media',
+        expiration: { maxEntries: 60, maxAgeSeconds: 30 * 24 * 60 * 60 },
+        // Images load without CORS, so their responses are opaque (status 0).
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    });
+  }
+  return routes;
+}
