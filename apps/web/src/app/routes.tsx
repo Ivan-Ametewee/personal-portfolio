@@ -1,10 +1,11 @@
 import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RequireAdmin } from '@/features/auth/RequireAdmin';
 
-/** Public pages. Wrapped by the public layout once it exists. */
+/** Public pages, rendered inside the shared public layout. */
 const publicRoutes: RouteObject[] = [
   { index: true, element: <PlaceholderPage title="Home" /> },
   { path: 'about', element: <PlaceholderPage title="About" /> },
@@ -25,7 +26,7 @@ const adminRoutes: RouteObject[] = [
 ];
 
 export const routes: RouteObject[] = [
-  { path: '/', element: <Outlet />, children: publicRoutes },
+  { path: '/', element: <PublicLayout />, children: publicRoutes },
   { path: '/admin/login', element: <LoginPage /> },
   { path: '/login', element: <Navigate to="/admin/login" replace /> },
   {
