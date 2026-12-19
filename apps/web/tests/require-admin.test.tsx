@@ -34,7 +34,7 @@ describe('RequireAdmin', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
 
     await signIn();
-    expect(await screen.findByRole('heading', { name: 'Contact inbox' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/admin/messages');
   });
 

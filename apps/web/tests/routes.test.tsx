@@ -32,7 +32,7 @@ describe('routes', () => {
     ['/admin/projects', 'Projects'],
     ['/admin/projects/new', 'Create project'],
     ['/admin/projects/0b7c3f0e-1111-4c4c-9a9a-123456789abc/edit', 'Edit project'],
-    ['/admin/messages', 'Contact inbox'],
+    ['/admin/messages', 'Messages'],
   ])('%s renders %s', async (path, title) => {
     renderAt(path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
