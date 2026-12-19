@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import { type SignOutReason, useAuth } from '../auth-provider';
 import { signInErrorMessage } from '../sign-in-error';
 
@@ -22,11 +23,13 @@ export function LoginPage() {
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const online = useOnlineStatus();
 
   if (status === 'authenticated') return <Navigate to={redirectTarget(location.state)} replace />;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!online) return;
     const form = event.currentTarget;
     // Read credentials straight from the form; the password is never kept in React state.
     const data = new FormData(form);
@@ -58,6 +61,11 @@ export function LoginPage() {
               {error}
             </p>
           )}
+          {!online && (
+            <p id="sign-in-offline" className="rounded-md border bg-muted px-3 py-2 text-sm">
+              You are offline. Signing in and managing content need a connection.
+            </p>
+          )}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input id="email" name="email" type="email" autoComplete="username" required disabled={status === 'loading'} />
@@ -66,7 +74,7 @@ export function LoginPage() {
             <Label htmlFor="password">Password</Label>
             <Input id="password" name="password" type="password" autoComplete="current-password" required disabled={status === 'loading'} />
           </div>
-          <Button type="submit" className="w-full" disabled={submitting || status === 'loading'}>
+          <Button type="submit" className="w-full" disabled={submitting || status === 'loading' || !online} aria-describedby={online ? undefined : 'sign-in-offline'}>
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>

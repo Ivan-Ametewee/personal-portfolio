@@ -94,3 +94,16 @@ describe('query client network modes', () => {
     }
   });
 });
+
+describe('admin sign-in offline', () => {
+  it('says signing in needs a connection and does not try', async () => {
+    stubApi();
+    renderRoute('/admin/login');
+    const button = await screen.findByRole('button', { name: 'Sign in' }, WAIT);
+    setOnline(false);
+    expect(screen.getByText('You are offline. Signing in and managing content need a connection.')).toBeTruthy();
+    expect(button.hasAttribute('disabled')).toBe(true);
+    setOnline(true);
+    expect(button.hasAttribute('disabled')).toBe(false);
+  });
+});
