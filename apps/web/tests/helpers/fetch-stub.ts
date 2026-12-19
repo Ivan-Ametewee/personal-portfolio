@@ -13,10 +13,31 @@ export const PROFILE = {
   socialLinks: { github: 'https://github.com/ada', linkedin: null, website: null },
 };
 
+export const PROJECT_SUMMARY = {
+  id: 'project-1',
+  title: 'Diagnostics Dashboard',
+  slug: 'diagnostics-dashboard',
+  shortDescription: 'Reads vehicle fault codes and explains them.',
+  category: { name: 'Software Engineering', slug: 'software-engineering' },
+  status: 'PROTOTYPE',
+  featured: true,
+  coverImage: null,
+  technologies: [
+    { name: 'TypeScript', slug: 'typescript' },
+    { name: 'React', slug: 'react' },
+    { name: 'Node.js', slug: 'nodejs' },
+    { name: 'PostgreSQL', slug: 'postgresql' },
+    { name: 'Docker', slug: 'docker' },
+  ],
+  startDate: null,
+  endDate: null,
+};
+
 /** Default success data per API path (without the /api/v1 prefix). */
 const DEFAULT_DATA: Record<string, unknown> = {
   '/admin/me': ADMIN_ME,
   '/profile': PROFILE,
+  '/projects/featured': { items: [PROJECT_SUMMARY] },
 };
 
 export type Reply = { status: number; body?: unknown; data?: unknown };

@@ -1,0 +1,18 @@
+export type ProjectStatus = 'CONCEPT' | 'IN_PROGRESS' | 'PROTOTYPE' | 'COMPLETED' | 'MAINTENANCE' | 'ARCHIVED';
+
+export type ProjectImage = { url: string; altText: string | null };
+
+/** Item of GET /projects and GET /projects/featured. */
+export type ProjectSummary = {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  category: { name: string; slug: string } | null;
+  status: ProjectStatus;
+  featured: boolean;
+  coverImage: ProjectImage | null;
+  technologies: { name: string; slug: string }[];
+  startDate: string | null;
+  endDate: string | null;
+};

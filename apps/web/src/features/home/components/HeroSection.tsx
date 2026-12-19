@@ -25,7 +25,7 @@ export function HeroSection() {
   const profile = useProfile();
 
   return (
-    <section aria-labelledby="hero-heading" className="container-page py-section">
+    <section aria-labelledby="hero-heading" className="container-page pt-section">
       {profile.isPending && <LoadingState label="Loading profile…" />}
       {profile.isError && <ErrorState title="The profile could not be loaded" error={profile.error} onRetry={() => void profile.refetch()} />}
       {profile.data && (
