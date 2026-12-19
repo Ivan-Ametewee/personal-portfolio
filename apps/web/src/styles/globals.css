@@ -1,0 +1,2 @@
+/* Single global stylesheet: Tailwind layers plus app-wide base styles. */
+@import 'tailwindcss';
