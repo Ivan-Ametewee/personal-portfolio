@@ -37,6 +37,8 @@ function Demo({ demo }: { demo: DemoDefinition }) {
     <DemoLayout demo={demo}>
       <DemoErrorBoundary fallback={<LoadFailed demo={demo} />}>
         <Suspense fallback={<LoadingState label="Loading the demo…" />}>
+          {/* lazyDemo returns the same cached component for a demo on every render, so its state is kept. */}
+          {/* eslint-disable-next-line react-hooks/static-components */}
           <Simulation />
         </Suspense>
       </DemoErrorBoundary>

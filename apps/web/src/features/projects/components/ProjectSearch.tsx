@@ -10,11 +10,13 @@ type Props = { value: string; onSearch: (value: string | undefined) => void };
 /** Search box that applies its text after a short pause or on Enter; `value` is the applied search from the URL. */
 export function ProjectSearch({ value, onSearch }: Props) {
   const [draft, setDraft] = useState(value);
+  const [appliedValue, setAppliedValue] = useState(value);
 
   // Follow outside changes (Back, "Show all projects") without fighting the text being typed.
-  useEffect(() => {
-    setDraft((current) => (current.trim() === value ? current : value));
-  }, [value]);
+  if (value !== appliedValue) {
+    setAppliedValue(value);
+    if (draft.trim() !== value) setDraft(value);
+  }
 
   useEffect(() => {
     const next = draft.trim();

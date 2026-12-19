@@ -34,8 +34,10 @@ function SelectField({
   name,
   ...props
 }: { control: Control<ProjectFormValues>; name: 'categoryId' | 'status' | 'projectType' } & Omit<ComponentProps<'select'>, 'name'>) {
-  const { field } = useController({ control, name });
-  return <NativeSelect {...props} ref={field.ref} name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />;
+  const {
+    field: { ref, ...field },
+  } = useController({ control, name });
+  return <NativeSelect {...props} ref={ref} name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />;
 }
 
 function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {

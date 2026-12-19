@@ -10,18 +10,19 @@ import { MAIN_CONTENT_ID, MainContent } from './MainContent';
 /** Dashboard shell for administrators: sidebar on large screens, a menu panel on small ones. Rendered inside RequireAdmin. */
 export function AdminLayout() {
   const { session, signOut } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The page the menu was opened on: navigating anywhere else closes it.
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  const menuOpen = menuOpenOn === pathname;
 
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      setMenuOpen(false);
+      setMenuOpenOn(null);
       menuButtonRef.current?.focus();
     };
     document.addEventListener('keydown', onKeyDown);
@@ -57,7 +58,7 @@ export function AdminLayout() {
               aria-expanded={menuOpen}
               aria-controls={menuId}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => setMenuOpenOn(menuOpen ? null : pathname)}
             >
               {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
             </Button>
@@ -74,7 +75,7 @@ export function AdminLayout() {
             </Button>
           </div>
           <div id={menuId} hidden={!menuOpen} className="absolute inset-x-0 top-full z-40 border-b bg-background px-4 py-3 shadow-overlay lg:hidden">
-            <AdminNavigation onNavigate={() => setMenuOpen(false)} />
+            <AdminNavigation onNavigate={() => setMenuOpenOn(null)} />
             <Link to="/" className="mt-2 block px-3 py-2 text-sm text-muted-foreground">
               View public site
             </Link>

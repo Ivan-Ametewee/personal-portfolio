@@ -13,7 +13,8 @@
     "db:validate": "prisma validate",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
-    "storage:setup": "tsx --env-file-if-exists=.env scripts/setup-storage.ts"
+    "storage:setup": "tsx --env-file-if-exists=.env scripts/setup-storage.ts",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@portfolio/validation": "workspace:*",
@@ -32,12 +33,14 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
+    "@portfolio/config": "workspace:*",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "@types/swagger-ui-express": "^4.1.8",
+    "eslint": "10.17.0",
     "prisma": "7.10.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",

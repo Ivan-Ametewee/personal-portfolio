@@ -6,19 +6,18 @@ import { Navigation } from './Navigation';
 
 /** Menu button plus a collapsible link panel for small screens. */
 export function MobileNavigation() {
-  const [open, setOpen] = useState(false);
+  // The page the menu was opened on: navigating anywhere else closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
-
-  // Close after navigating to another page.
-  useEffect(() => setOpen(false), [pathname]);
+  const open = openOn === pathname;
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      setOpen(false);
+      setOpenOn(null);
       buttonRef.current?.focus();
     };
     document.addEventListener('keydown', onKeyDown);
@@ -34,7 +33,7 @@ export function MobileNavigation() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? 'Close menu' : 'Open menu'}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpenOn(open ? null : pathname)}
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </Button>
@@ -43,7 +42,7 @@ export function MobileNavigation() {
           label="Main"
           className="container-page flex flex-col py-2"
           linkClassName="block px-2 py-3 text-base"
-          onNavigate={() => setOpen(false)}
+          onNavigate={() => setOpenOn(null)}
         />
       </div>
     </div>
