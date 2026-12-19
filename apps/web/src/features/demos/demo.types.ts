@@ -13,6 +13,8 @@ type DemoMetadata = {
   projectSlug: string;
   /** What is simulated, shown prominently on the demo page. */
   simulationLabel: string;
+  /** Lead-in for the notice; defaults to 'Simulated data.' for pages that are not simulations. */
+  noticeTitle?: string;
 };
 
 /** Only available demos have code to load; others are listed but never linked. */

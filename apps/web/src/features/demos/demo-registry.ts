@@ -47,6 +47,16 @@ export const demos: readonly DemoDefinition[] = [
     availability: 'available',
     load: () => import('./components/network/NetworkMonitoringDemo'),
   },
+  {
+    slug: 'enterprise-it-solutions',
+    name: 'Enterprise IT solutions',
+    description: 'Explore the enterprise solution areas I work with, what customers typically need and how a demonstration and proof of concept run.',
+    projectSlug: 'enterprise-it-solutions',
+    noticeTitle: 'About this page.',
+    simulationLabel: 'General descriptions only. There are no customer names, configurations or unpublished details, and Huawei does not endorse this page.',
+    availability: 'available',
+    load: () => import('./components/enterprise/EnterpriseSolutionsDemo'),
+  },
 ];
 
 const isAvailable = (demo: DemoDefinition | undefined): demo is AvailableDemo => demo?.availability === 'available';

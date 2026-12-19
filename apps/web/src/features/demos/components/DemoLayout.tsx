@@ -17,7 +17,7 @@ export function DemoLayout({ demo, children }: { demo: DemoDefinition; children:
       <p role="note" className="mt-6 flex max-w-reading items-start gap-3 rounded-md border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground">
         <FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>
-          <strong className="font-semibold">Simulated data.</strong> {demo.simulationLabel} Everything runs in your browser.
+          <strong className="font-semibold">{demo.noticeTitle ?? 'Simulated data.'}</strong> {demo.simulationLabel}{demo.noticeTitle ? '' : ' Everything runs in your browser.'}
         </span>
       </p>
       <div className="mt-10">{children}</div>
