@@ -17,8 +17,7 @@ const profileRow = {
   updatedAt: new Date(),
 };
 
-const appWithProfile = (row: typeof profileRow | null) =>
-  createTestApp({ profile: createProfileService({ findPrimary: async () => row }) });
+const appWithProfile = (row: typeof profileRow | null) => createTestApp({ profile: createProfileService({ findPrimary: async () => row }) });
 
 describe('GET /api/v1/profile', () => {
   it('returns 200 with the public profile', async () => {

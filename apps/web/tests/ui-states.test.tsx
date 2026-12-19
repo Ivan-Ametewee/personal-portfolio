@@ -38,7 +38,10 @@ describe('ErrorState', () => {
     [networkError(), 'Check your internet connection and try again.'],
     [new ApiError({ status: 503, code: 'DATABASE_ERROR', message: 'x' }), 'The server had a problem. Please try again shortly.'],
     [new ApiError({ status: 404, code: 'NOT_FOUND', message: 'Project not found.' }), 'This content could not be found.'],
-    [new ApiError({ status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests. Try again later.' }), 'Too many requests. Try again later.'],
+    [
+      new ApiError({ status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests. Try again later.' }),
+      'Too many requests. Try again later.',
+    ],
     [new Error('internal detail'), 'Something unexpected happened. Please try again.'],
   ])('describes %s', (error, message) => {
     expect(describeError(error)).toBe(message);

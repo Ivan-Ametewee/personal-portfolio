@@ -5,11 +5,22 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const skill = (o: object) => ({
-  id: 's-1', name: 'TypeScript', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE',
-  category: { id: 'sc-1', name: 'Programming Languages' }, displayOrder: 0, published: true,
-  createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z', ...o,
+  id: 's-1',
+  name: 'TypeScript',
+  description: null,
+  proficiencyLevel: 'HANDS_ON_EXPERIENCE',
+  category: { id: 'sc-1', name: 'Programming Languages' },
+  displayOrder: 0,
+  published: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...o,
 });
-const SKILLS = [skill({}), skill({ id: 's-2', name: 'Python', displayOrder: 1, published: false, proficiencyLevel: 'LEARNING' }), skill({ id: 's-3', name: 'VLANs', category: { id: 'sc-2', name: 'Networking and Infrastructure' } })];
+const SKILLS = [
+  skill({}),
+  skill({ id: 's-2', name: 'Python', displayOrder: 1, published: false, proficiencyLevel: 'LEARNING' }),
+  skill({ id: 's-3', name: 'VLANs', category: { id: 'sc-2', name: 'Networking and Infrastructure' } }),
+];
 
 function stubBackend(postReply?: object) {
   let items = [...SKILLS];
@@ -43,7 +54,11 @@ describe('admin skills management', () => {
     stubBackend();
     renderRoute('/admin/skills', { session: fakeSession() });
     const languages = await screen.findByRole('region', { name: 'Programming Languages' });
-    expect(within(languages).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['TypeScript', 'Python']);
+    expect(
+      within(languages)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['TypeScript', 'Python']);
     expect(languages.textContent).toContain('Learning, order 1, hidden');
     expect(within(screen.getByRole('region', { name: 'Networking and Infrastructure' })).getByRole('heading', { name: 'VLANs' })).toBeTruthy();
   });
@@ -68,11 +83,21 @@ describe('admin skills management', () => {
     type('Display order', '3');
     fireEvent.click(within(form).getByRole('button', { name: 'Add skill' }));
     expect((await screen.findByRole('status')).textContent).toBe('Added “Docker”.');
-    expect(writes[0]!.body).toEqual({ name: 'Docker', categoryId: 'sc-3', proficiencyLevel: 'WORKING_KNOWLEDGE', description: null, displayOrder: 3, published: true });
+    expect(writes[0]!.body).toEqual({
+      name: 'Docker',
+      categoryId: 'sc-3',
+      proficiencyLevel: 'WORKING_KNOWLEDGE',
+      description: null,
+      displayOrder: 3,
+      published: true,
+    });
   });
 
   it('shows a duplicate name conflict on the name field', async () => {
-    stubBackend({ status: 409, body: { success: false, error: { code: 'CONFLICT', message: 'A skill with this name already exists in the category.', requestId: 'r' } } });
+    stubBackend({
+      status: 409,
+      body: { success: false, error: { code: 'CONFLICT', message: 'A skill with this name already exists in the category.', requestId: 'r' } },
+    });
     renderRoute('/admin/skills', { session: fakeSession() });
     fireEvent.click(await screen.findByRole('button', { name: 'Add skill' }));
     const form = screen.getByRole('region', { name: 'New skill' });

@@ -54,7 +54,14 @@ export function ExperienceForm({ defaultValues, submitLabel, onSubmit, onCancel 
         </FormField>
         <FormField label="Employment type" error={errors.employmentType?.message}>
           {(control) => (
-            <NativeSelect {...control} ref={employmentType.ref} name={employmentType.name} value={employmentType.value} onChange={employmentType.onChange} onBlur={employmentType.onBlur}>
+            <NativeSelect
+              {...control}
+              ref={employmentType.ref}
+              name={employmentType.name}
+              value={employmentType.value}
+              onChange={employmentType.onChange}
+              onBlur={employmentType.onBlur}
+            >
               {EMPLOYMENT_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {EMPLOYMENT_TYPE_LABELS[type]}

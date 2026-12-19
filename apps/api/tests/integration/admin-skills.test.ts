@@ -29,7 +29,10 @@ describe('admin skills CRUD', () => {
 
   it('validates input before calling the service', async () => {
     const { app, adminSkills } = setup();
-    const res = await request(app).post('/api/v1/admin/skills').set(asAdmin).send({ ...body, proficiencyLevel: 'EXPERT' });
+    const res = await request(app)
+      .post('/api/v1/admin/skills')
+      .set(asAdmin)
+      .send({ ...body, proficiencyLevel: 'EXPERT' });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].field).toBe('proficiencyLevel');
     expect(adminSkills.create).not.toHaveBeenCalled();

@@ -11,10 +11,10 @@ export type AdminExperience = Experience & { displayOrder: number; published: bo
 const required = (label: string, max: number) =>
   z.string().trim().min(1, `${label} is required.`).max(max, `${label} must be at most ${max} characters.`);
 const lines = (label: string) =>
-  z.string().refine((text) => linesToList(text).length <= 50, `${label}: at most 50 entries.`).refine(
-    (text) => linesToList(text).every((line) => line.length <= 1000),
-    `${label}: each entry must be at most 1000 characters.`,
-  );
+  z
+    .string()
+    .refine((text) => linesToList(text).length <= 50, `${label}: at most 50 entries.`)
+    .refine((text) => linesToList(text).every((line) => line.length <= 1000), `${label}: each entry must be at most 1000 characters.`);
 
 /** Mirrors the API's experience rules; list fields are textareas with one entry per line. */
 export const experienceFormSchema = z

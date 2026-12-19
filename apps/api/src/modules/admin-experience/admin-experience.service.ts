@@ -5,11 +5,7 @@ import { fromDateOnly, toDateOnly, toIsoTimestamp } from '../../common/mapping/s
 import type { Experience } from '../../generated/prisma/client.js';
 import { type ExperienceDto, toExperienceDto } from '../experience/experience.service.js';
 import type { AdminExperienceRepository } from './admin-experience.repository.js';
-import {
-  type CreateExperienceInput,
-  experienceRuleViolations,
-  type UpdateExperienceInput,
-} from './admin-experience.schema.js';
+import { type CreateExperienceInput, experienceRuleViolations, type UpdateExperienceInput } from './admin-experience.schema.js';
 
 export const EXPERIENCE_NOT_FOUND_MESSAGE = 'Experience record not found.';
 

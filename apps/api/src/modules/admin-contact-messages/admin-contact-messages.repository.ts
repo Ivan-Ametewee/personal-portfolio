@@ -9,9 +9,7 @@ export interface AdminContactMessageRepository {
   delete(id: string): Promise<void>;
 }
 
-export function createAdminContactMessageRepository(
-  prisma?: Pick<PrismaClient, 'contactMessage'>,
-): AdminContactMessageRepository {
+export function createAdminContactMessageRepository(prisma?: Pick<PrismaClient, 'contactMessage'>): AdminContactMessageRepository {
   const db = () => prisma ?? getPrisma();
   return {
     // Prisma's native cursor compares the cursor row's stored values in SQL, preserving

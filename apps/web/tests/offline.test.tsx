@@ -50,7 +50,9 @@ describe('offline behaviour', () => {
     });
     setOnline(false);
     renderRoute('/projects');
-    expect(await screen.findByText(/You are offline, and this content has not been saved for offline reading/, undefined, { timeout: 8000 })).toBeTruthy();
+    expect(
+      await screen.findByText(/You are offline, and this content has not been saved for offline reading/, undefined, { timeout: 8000 }),
+    ).toBeTruthy();
   }, 10000);
 
   it('disables the contact form offline and sends nothing', async () => {
@@ -78,12 +80,26 @@ describe('query client network modes', () => {
     const client = createQueryClient();
     let calls = 0;
     function Probe() {
-      const m = useMutation({ mutationFn: () => { calls += 1; return Promise.reject(new TypeError('Failed to fetch')); } });
-      return <button onClick={() => m.mutate()}>{m.status}{m.isPaused ? ' paused' : ''}</button>;
+      const m = useMutation({
+        mutationFn: () => {
+          calls += 1;
+          return Promise.reject(new TypeError('Failed to fetch'));
+        },
+      });
+      return (
+        <button onClick={() => m.mutate()}>
+          {m.status}
+          {m.isPaused ? ' paused' : ''}
+        </button>
+      );
     }
     onlineManager.setOnline(false);
     try {
-      render(<QueryClientProvider client={client}><Probe /></QueryClientProvider>);
+      render(
+        <QueryClientProvider client={client}>
+          <Probe />
+        </QueryClientProvider>,
+      );
       fireEvent.click(screen.getByRole('button'));
       await waitFor(() => expect(screen.getByRole('button').textContent).toBe('error'));
       onlineManager.setOnline(true);

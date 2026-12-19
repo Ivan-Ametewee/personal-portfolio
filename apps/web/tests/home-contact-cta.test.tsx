@@ -29,7 +29,11 @@ describe('homepage contact call to action', () => {
     stubApi({ '/profile': { status: 200, data: { ...PROFILE, email: null, socialLinks: { github: null, linkedin: null, website: null } } } });
     renderRoute('/');
     await screen.findByRole('heading', { level: 1, name: PROFILE.fullName });
-    expect(within(section()).getAllByRole('link').map((link) => link.textContent)).toEqual(['Send a message']);
+    expect(
+      within(section())
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Send a message']);
     expect(within(section()).queryByRole('term')).toBeNull();
   });
 });
@@ -37,7 +41,10 @@ describe('homepage contact call to action', () => {
 describe('contact methods', () => {
   it('orders methods and formats display text', () => {
     expect(
-      contactMethods({ email: 'a@b.co', socialLinks: { github: 'https://github.com/a/', linkedin: 'https://www.linkedin.com/in/a', website: 'https://a.dev' } }),
+      contactMethods({
+        email: 'a@b.co',
+        socialLinks: { github: 'https://github.com/a/', linkedin: 'https://www.linkedin.com/in/a', website: 'https://a.dev' },
+      }),
     ).toEqual([
       { label: 'Email', href: 'mailto:a@b.co', display: 'a@b.co' },
       { label: 'GitHub', href: 'https://github.com/a/', display: 'github.com/a' },

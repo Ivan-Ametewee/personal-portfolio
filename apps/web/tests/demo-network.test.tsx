@@ -8,7 +8,10 @@ const WAIT = { timeout: 4000 };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const device = (name: string) => within(screen.getByRole('article', { name }));
 const status = (name: string) => device(name).getByText(/^(Up|Down|Unreachable)$/).textContent;
-const alerts = () => within(screen.getByRole('region', { name: /^Alerts/ })).queryAllByRole('listitem').map((li) => li.textContent ?? '');
+const alerts = () =>
+  within(screen.getByRole('region', { name: /^Alerts/ }))
+    .queryAllByRole('listitem')
+    .map((li) => li.textContent ?? '');
 const choose = (id: string) => fireEvent.change(screen.getByLabelText('Device'), { target: { value: id } });
 
 /** Opens the demo with automatic polling paused, so each poll is triggered by the test. */

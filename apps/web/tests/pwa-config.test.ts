@@ -70,7 +70,19 @@ describe('public API caching', () => {
     expect(api).toMatchObject({ handler: 'NetworkFirst', method: 'GET', options: { cacheName: 'public-api', networkTimeoutSeconds: 5 } });
     expect(api!.options!.expiration).toEqual({ maxEntries: 60, maxAgeSeconds: 604800 });
     expect(api!.options!.cacheableResponse).toEqual({ statuses: [200] });
-    for (const path of ['/profile', '/projects', '/projects?category=web&cursor=abc', '/projects/featured', '/projects/regipay', '/project-categories', '/technologies', '/experience', '/education', '/skills', '/skill-categories']) {
+    for (const path of [
+      '/profile',
+      '/projects',
+      '/projects?category=web&cursor=abc',
+      '/projects/featured',
+      '/projects/regipay',
+      '/project-categories',
+      '/technologies',
+      '/experience',
+      '/education',
+      '/skills',
+      '/skill-categories',
+    ]) {
       expect(pattern(api!).test(API + path), path).toBe(true);
     }
   });
@@ -78,11 +90,22 @@ describe('public API caching', () => {
   it('never matches admin, contact, health or other origins', async () => {
     const all = await routes();
     const urls = [
-      `${API}/admin/me`, `${API}/admin/projects`, `${API}/admin/contact-messages`, `${API}/admin/profile`,
-      `${API}/contact-messages`, `${API}/health`, `${API}/projects/regipay/extra`, 'https://evil.example/api/v1/profile',
-      `${STORAGE}/auth/v1/token?grant_type=password`, `${STORAGE}/storage/v1/object/private/file.png`,
+      `${API}/admin/me`,
+      `${API}/admin/projects`,
+      `${API}/admin/contact-messages`,
+      `${API}/admin/profile`,
+      `${API}/contact-messages`,
+      `${API}/health`,
+      `${API}/projects/regipay/extra`,
+      'https://evil.example/api/v1/profile',
+      `${STORAGE}/auth/v1/token?grant_type=password`,
+      `${STORAGE}/storage/v1/object/private/file.png`,
     ];
-    for (const url of urls) expect(all.some((r) => pattern(r).test(url)), url).toBe(false);
+    for (const url of urls)
+      expect(
+        all.some((r) => pattern(r).test(url)),
+        url,
+      ).toBe(false);
   });
 
   it('caches public Supabase media and nothing is queued for replay', async () => {

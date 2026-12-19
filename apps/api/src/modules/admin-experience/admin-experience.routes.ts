@@ -2,12 +2,7 @@ import { Router } from 'express';
 import { collection, ok } from '../../common/responses/api-response.js';
 import { idParamsSchema } from '../../common/validation/schemas.js';
 import { validateRequest } from '../../common/validation/validate-request.js';
-import {
-  type CreateExperienceInput,
-  createExperienceSchema,
-  type UpdateExperienceInput,
-  updateExperienceSchema,
-} from './admin-experience.schema.js';
+import { type CreateExperienceInput, createExperienceSchema, type UpdateExperienceInput, updateExperienceSchema } from './admin-experience.schema.js';
 import type { AdminExperienceService } from './admin-experience.service.js';
 
 /** Mounted under /admin, behind the administrator guard. */

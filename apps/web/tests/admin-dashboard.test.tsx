@@ -30,7 +30,15 @@ describe('admin dashboard', () => {
 
   it('hides the notice when nothing is unread', async () => {
     stubApi({
-      '/admin/dashboard': { status: 200, data: { projects: { total: 1, published: 1, drafts: 0 }, contactMessages: { total: 2, unread: 0 }, experienceRecords: 0, educationRecords: 0 } },
+      '/admin/dashboard': {
+        status: 200,
+        data: {
+          projects: { total: 1, published: 1, drafts: 0 },
+          contactMessages: { total: 2, unread: 0 },
+          experienceRecords: 0,
+          educationRecords: 0,
+        },
+      },
     });
     renderRoute('/admin', { session: fakeSession() });
     await screen.findByRole('region', { name: 'Projects' });

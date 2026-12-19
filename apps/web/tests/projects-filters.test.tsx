@@ -53,7 +53,11 @@ describe('project category filters', () => {
     renderRoute('/projects?category=networking');
     expect(await within(catalogue()).findByRole('heading', { name: 'Network thing' })).toBeTruthy();
     expect(requested).toEqual(['networking']);
-    expect(within(await screen.findByRole('group', { name: 'Filter by category' })).getByRole('button', { name: 'Networking' }).getAttribute('aria-pressed')).toBe('true');
+    expect(
+      within(await screen.findByRole('group', { name: 'Filter by category' }))
+        .getByRole('button', { name: 'Networking' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
   });
 
   it('explains an empty filter result and can show every project', async () => {

@@ -12,9 +12,7 @@ const storage = createSupabaseServerClient(env).storage;
 const options = mediaBucketOptions(env.MEDIA_MAX_UPLOAD_BYTES);
 
 const existing = await storage.getBucket(env.STORAGE_BUCKET);
-const { error } = existing.data
-  ? await storage.updateBucket(env.STORAGE_BUCKET, options)
-  : await storage.createBucket(env.STORAGE_BUCKET, options);
+const { error } = existing.data ? await storage.updateBucket(env.STORAGE_BUCKET, options) : await storage.createBucket(env.STORAGE_BUCKET, options);
 if (error) {
   console.error(`Storage setup failed: ${error.message}`);
   process.exit(1);

@@ -4,12 +4,7 @@ import { ErrorCode } from '../errors/error-codes.js';
 import type { Collection } from '../responses/api-response.js';
 
 // The query schema is shared with the web app; cursor handling is backend-only.
-export {
-  DEFAULT_PAGE_SIZE,
-  MAX_PAGE_SIZE,
-  type PaginationQuery,
-  paginationQuerySchema,
-} from '@portfolio/validation';
+export { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, type PaginationQuery, paginationQuerySchema } from '@portfolio/validation';
 
 /** Opaque cursor: base64url-encoded JSON of the last item's sort keys. */
 export function encodeCursor(payload: unknown): string {

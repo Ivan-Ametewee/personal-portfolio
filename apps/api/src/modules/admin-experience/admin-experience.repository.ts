@@ -12,9 +12,7 @@ export interface AdminExperienceRepository {
   delete(id: string): Promise<void>;
 }
 
-export function createAdminExperienceRepository(
-  prisma?: Pick<PrismaClient, 'experience' | 'profile'>,
-): AdminExperienceRepository {
+export function createAdminExperienceRepository(prisma?: Pick<PrismaClient, 'experience' | 'profile'>): AdminExperienceRepository {
   const db = () => prisma ?? getPrisma();
   return {
     findAll: () => db().experience.findMany({ orderBy: [{ startDate: 'desc' }, { displayOrder: 'asc' }, { id: 'asc' }] }),

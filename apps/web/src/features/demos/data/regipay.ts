@@ -32,8 +32,26 @@ export const EVENTS: DemoEvent[] = [
 export const MAX_QUANTITY = 5;
 
 export const SEED_REGISTRATIONS: Registration[] = [
-  { reference: 'RGP-1001', fullName: 'Kwame Sample', email: 'kwame@example.com', phone: '020 000 0001', eventName: EVENTS[0]!.name, ticketName: 'Regular', quantity: 1, amount: 80 },
-  { reference: 'RGP-1002', fullName: 'Efua Example', email: 'efua@example.com', phone: '020 000 0002', eventName: EVENTS[1]!.name, ticketName: 'Standard', quantity: 2, amount: 100 },
+  {
+    reference: 'RGP-1001',
+    fullName: 'Kwame Sample',
+    email: 'kwame@example.com',
+    phone: '020 000 0001',
+    eventName: EVENTS[0]!.name,
+    ticketName: 'Regular',
+    quantity: 1,
+    amount: 80,
+  },
+  {
+    reference: 'RGP-1002',
+    fullName: 'Efua Example',
+    email: 'efua@example.com',
+    phone: '020 000 0002',
+    eventName: EVENTS[1]!.name,
+    ticketName: 'Standard',
+    quantity: 2,
+    amount: 100,
+  },
 ];
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'GHS' });

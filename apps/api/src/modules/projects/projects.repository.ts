@@ -66,10 +66,7 @@ export function projectListConditions(filters: ProjectFilters, cursor?: ProjectC
   if (filters.technology) and.push({ technologies: { some: { technology: { slug: filters.technology } } } });
   if (filters.search) {
     and.push({
-      OR: [
-        { title: { contains: filters.search, mode: 'insensitive' } },
-        { shortDescription: { contains: filters.search, mode: 'insensitive' } },
-      ],
+      OR: [{ title: { contains: filters.search, mode: 'insensitive' } }, { shortDescription: { contains: filters.search, mode: 'insensitive' } }],
     });
   }
   if (cursor) {
@@ -104,7 +101,6 @@ export function createProjectRepository(prisma?: Pick<PrismaClient, 'project'>):
         take: MAX_PAGE_SIZE,
       }),
 
-    findPublishedBySlug: (slug) =>
-      db().project.findFirst({ where: { AND: [PUBLIC_PROJECT_WHERE, { slug }] }, include: detailInclude }),
+    findPublishedBySlug: (slug) => db().project.findFirst({ where: { AND: [PUBLIC_PROJECT_WHERE, { slug }] }, include: detailInclude }),
   };
 }

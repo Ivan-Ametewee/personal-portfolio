@@ -50,7 +50,14 @@ export function DemoPage() {
   const { demoSlug } = useParams();
   const demo = findDemo(demoSlug);
   if (!demo) {
-    return <NotFoundPage title="Demo not found" description="This demo does not exist or is not available yet." backTo="/projects" backLabel="Browse projects" />;
+    return (
+      <NotFoundPage
+        title="Demo not found"
+        description="This demo does not exist or is not available yet."
+        backTo="/projects"
+        backLabel="Browse projects"
+      />
+    );
   }
   return <Demo key={demo.slug} demo={demo} />;
 }

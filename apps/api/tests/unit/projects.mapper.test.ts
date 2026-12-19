@@ -48,9 +48,7 @@ describe('toProjectDetailDto', () => {
       projectType: 'PERSONAL',
       technologies: [{ name: 'React', slug: 'react', category: 'FRONTEND' }],
       features: [{ title: 'Feature', description: 'Does things.', displayOrder: 1 }],
-      media: [
-        { url: 'https://cdn.test/portfolio-public/projects/sample/cover.webp', altText: 'Dashboard screenshot', caption: 'Main dashboard' },
-      ],
+      media: [{ url: 'https://cdn.test/portfolio-public/projects/sample/cover.webp', altText: 'Dashboard screenshot', caption: 'Main dashboard' }],
       demo: null,
       repositoryUrl: null,
       liveUrl: null,

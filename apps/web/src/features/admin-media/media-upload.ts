@@ -8,7 +8,10 @@ export const ACCEPTED_UPLOADS: Record<string, string[]> = {
   'application/pdf': ['pdf'],
 };
 
-export const UPLOAD_ACCEPT = Object.values(ACCEPTED_UPLOADS).flat().map((ext) => `.${ext}`).join(',');
+export const UPLOAD_ACCEPT = Object.values(ACCEPTED_UPLOADS)
+  .flat()
+  .map((ext) => `.${ext}`)
+  .join(',');
 
 /** The API's default MEDIA_MAX_UPLOAD_BYTES; the server enforces its configured limit. */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

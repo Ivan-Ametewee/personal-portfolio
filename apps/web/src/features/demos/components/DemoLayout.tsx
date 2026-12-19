@@ -14,13 +14,17 @@ export function DemoLayout({ demo, children }: { demo: DemoDefinition; children:
               Projects
             </Link>
           </li>
-          <li aria-hidden="true" className="text-muted-foreground">/</li>
+          <li aria-hidden="true" className="text-muted-foreground">
+            /
+          </li>
           <li>
             <Link to={`/projects/${demo.projectSlug}`} className="font-medium text-primary underline-offset-4 hover:underline">
               {demo.name} project
             </Link>
           </li>
-          <li aria-hidden="true" className="text-muted-foreground">/</li>
+          <li aria-hidden="true" className="text-muted-foreground">
+            /
+          </li>
           <li aria-current="page" className="text-muted-foreground">
             Demo
           </li>
@@ -30,10 +34,14 @@ export function DemoLayout({ demo, children }: { demo: DemoDefinition; children:
         {demo.name} demo
       </h1>
       <p className="mt-3 max-w-reading text-lg text-muted-foreground">{demo.description}</p>
-      <p role="note" className="mt-6 flex max-w-reading items-start gap-3 rounded-md border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground">
+      <p
+        role="note"
+        className="mt-6 flex max-w-reading items-start gap-3 rounded-md border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground"
+      >
         <FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>
-          <strong className="font-semibold">{demo.noticeTitle ?? 'Simulated data.'}</strong> {demo.simulationLabel}{demo.noticeTitle ? '' : ' Everything runs in your browser.'}
+          <strong className="font-semibold">{demo.noticeTitle ?? 'Simulated data.'}</strong> {demo.simulationLabel}
+          {demo.noticeTitle ? '' : ' Everything runs in your browser.'}
         </span>
       </p>
       <div className="mt-10">{children}</div>

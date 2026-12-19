@@ -22,10 +22,7 @@ import { type AdminProjectService, createAdminProjectService } from './modules/a
 import { createAdminSkillRepository } from './modules/admin-skills/admin-skills.repository.js';
 import { type AdminSkillService, createAdminSkillService } from './modules/admin-skills/admin-skills.service.js';
 import { createAdminTechnologyRepository } from './modules/admin-technologies/admin-technologies.repository.js';
-import {
-  type AdminTechnologyService,
-  createAdminTechnologyService,
-} from './modules/admin-technologies/admin-technologies.service.js';
+import { type AdminTechnologyService, createAdminTechnologyService } from './modules/admin-technologies/admin-technologies.service.js';
 import { createAdminRepository } from './modules/admin/admin.repository.js';
 import { createAdminService, type AdminService } from './modules/admin/admin.service.js';
 import { createSupabaseTokenVerifier, type TokenVerifier } from './modules/auth/token-verifier.js';
@@ -42,10 +39,7 @@ import { createTechnologyRepository } from './modules/technologies/technologies.
 import { createTechnologyService, type TechnologyService } from './modules/technologies/technologies.service.js';
 import { createPublicUrlResolver } from './integrations/supabase/public-url.js';
 import { createProjectCategoryRepository } from './modules/project-categories/project-categories.repository.js';
-import {
-  createProjectCategoryService,
-  type ProjectCategoryService,
-} from './modules/project-categories/project-categories.service.js';
+import { createProjectCategoryService, type ProjectCategoryService } from './modules/project-categories/project-categories.service.js';
 import { createProfileRepository } from './modules/profile/profile.repository.js';
 import { createAdminProfileRepository } from './modules/admin-profile/admin-profile.repository.js';
 import { type AdminProfileService, createAdminProfileService } from './modules/admin-profile/admin-profile.service.js';
@@ -78,7 +72,9 @@ export interface AppServices {
 }
 
 /** Wires services to Prisma-backed repositories. No connection opens until first query. */
-export function createDefaultServices(env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY' | 'STORAGE_BUCKET' | 'MEDIA_MAX_UPLOAD_BYTES'>): AppServices {
+export function createDefaultServices(
+  env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY' | 'STORAGE_BUCKET' | 'MEDIA_MAX_UPLOAD_BYTES'>,
+): AppServices {
   const resolveUrl = createPublicUrlResolver(env.SUPABASE_URL);
   const supabase = lazySupabaseServerClient(env);
   const mediaStorage = createMediaStorage(supabase, { bucket: env.STORAGE_BUCKET, supabaseUrl: env.SUPABASE_URL });

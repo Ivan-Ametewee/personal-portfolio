@@ -81,8 +81,8 @@ export default function EnterpriseSolutionsDemo() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-muted-foreground">
-          This page describes my own work in general terms. Customer names, configurations and outcomes are left out, and it is not endorsed by Huawei.
-          Huawei and IdeaHub are trademarks of their owner.
+          This page describes my own work in general terms. Customer names, configurations and outcomes are left out, and it is not endorsed by
+          Huawei. Huawei and IdeaHub are trademarks of their owner.
         </p>
       </section>
     </div>

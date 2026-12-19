@@ -29,7 +29,10 @@ describe('admin education CRUD', () => {
 
   it('validates dates before calling the service', async () => {
     const { app, adminEducation } = setup();
-    const res = await request(app).post('/api/v1/admin/education').set(asAdmin).send({ ...body, endDate: '2021-01-01' });
+    const res = await request(app)
+      .post('/api/v1/admin/education')
+      .set(asAdmin)
+      .send({ ...body, endDate: '2021-01-01' });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].field).toBe('endDate');
     expect(adminEducation.create).not.toHaveBeenCalled();

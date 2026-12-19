@@ -6,8 +6,14 @@ import { renderRoute } from './helpers/render-route';
 const WAIT = { timeout: 3000 };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const region = (name: string) => within(screen.getByRole('region', { name }));
-const codeHeadings = () => region('Diagnostic trouble codes').queryAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-const history = () => region('Diagnostic history').queryAllByRole('listitem').map((li) => li.textContent);
+const codeHeadings = () =>
+  region('Diagnostic trouble codes')
+    .queryAllByRole('heading', { level: 3 })
+    .map((h) => h.textContent);
+const history = () =>
+  region('Diagnostic history')
+    .queryAllByRole('listitem')
+    .map((li) => li.textContent);
 
 async function openAndConnect() {
   const spy = stubApi();

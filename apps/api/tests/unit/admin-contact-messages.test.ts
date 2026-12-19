@@ -9,8 +9,16 @@ import { createAdminContactMessageService } from '../../src/modules/admin-contac
 
 const now = new Date('2026-12-01T10:00:00Z');
 const msg = (id: string) => ({
-  id, profileId: null, fullName: 'Jane', email: 'jane@example.com', subject: 'Hi', message: 'Hello',
-  status: 'UNREAD' as const, source: 'contact-form', createdAt: now, updatedAt: now,
+  id,
+  profileId: null,
+  fullName: 'Jane',
+  email: 'jane@example.com',
+  subject: 'Hi',
+  message: 'Hello',
+  status: 'UNREAD' as const,
+  source: 'contact-form',
+  createdAt: now,
+  updatedAt: now,
 });
 const A = '10000000-0000-4000-8000-000000000001';
 const B = '10000000-0000-4000-8000-000000000002';
@@ -57,7 +65,9 @@ describe('admin contact message service', () => {
     expect(await setup().service.getById(A)).toMatchObject({ id: A, subject: 'Hi' });
     expect(await setup().service.updateStatus(A, 'READ')).toMatchObject({ status: 'READ' });
     await expect(setup({ findById: async () => null }).service.getById(A)).rejects.toMatchObject({ statusCode: 404 });
-    await expect(setup({ updateStatus: async () => Promise.reject(missing) }).service.updateStatus(A, 'READ')).rejects.toMatchObject({ statusCode: 404 });
+    await expect(setup({ updateStatus: async () => Promise.reject(missing) }).service.updateStatus(A, 'READ')).rejects.toMatchObject({
+      statusCode: 404,
+    });
     await expect(setup({ delete: async () => Promise.reject(missing) }).service.delete(A)).rejects.toMatchObject({ statusCode: 404 });
   });
 });

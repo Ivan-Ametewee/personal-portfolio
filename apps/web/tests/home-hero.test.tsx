@@ -38,7 +38,9 @@ describe('homepage hero', () => {
     stubApi({ '/profile': { status: 200, data: { ...PROFILE, headline: 'Computer Engineer | Software Developer | Networking Enthusiast' } } });
     renderRoute('/');
     await screen.findByRole('heading', { level: 1, name: PROFILE.fullName });
-    const roles = within(hero()).getAllByRole('listitem').map((item) => item.textContent);
+    const roles = within(hero())
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
     expect(roles).toEqual(['Computer Engineer', 'Software Developer', 'Networking Enthusiast']);
   });
 

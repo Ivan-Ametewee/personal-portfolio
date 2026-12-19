@@ -13,7 +13,9 @@ function setup() {
 describe('POST /api/v1/contact-messages', () => {
   it('returns 201 with a minimal receipt for a valid submission', async () => {
     const { app, create } = setup();
-    const res = await request(app).post('/api/v1/contact-messages').send({ ...valid, fullName: '  Jane Doe ' });
+    const res = await request(app)
+      .post('/api/v1/contact-messages')
+      .send({ ...valid, fullName: '  Jane Doe ' });
     expect(res.status).toBe(201);
     expect(res.body).toEqual({
       success: true,
@@ -24,7 +26,9 @@ describe('POST /api/v1/contact-messages', () => {
 
   it('returns 400 with field details for an invalid submission', async () => {
     const { app, create } = setup();
-    const res = await request(app).post('/api/v1/contact-messages').send({ ...valid, email: 'nope', message: '   ' });
+    const res = await request(app)
+      .post('/api/v1/contact-messages')
+      .send({ ...valid, email: 'nope', message: '   ' });
     expect(res.status).toBe(400);
     expect(res.body.error.details.map((d: { field: string }) => d.field).sort()).toEqual(['email', 'message']);
     expect(create).not.toHaveBeenCalled();
@@ -32,7 +36,9 @@ describe('POST /api/v1/contact-messages', () => {
 
   it('rejects attempts to set the message status', async () => {
     const { app, create } = setup();
-    const res = await request(app).post('/api/v1/contact-messages').send({ ...valid, status: 'READ' });
+    const res = await request(app)
+      .post('/api/v1/contact-messages')
+      .send({ ...valid, status: 'READ' });
     expect(res.status).toBe(400);
     expect(create).not.toHaveBeenCalled();
   });

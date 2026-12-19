@@ -4,7 +4,16 @@ import { DEMO_TODAY, MEMBERS, type MessageKind, hasBirthdayOn, renderMessage } f
 /** How long the simulated SMS gateway takes to report delivery. */
 export const DELIVERY_DELAY_MS = 700;
 
-export type SentMessage = { id: number; memberId: string; recipient: string; phone: string; kind: MessageKind; text: string; trigger: string; status: 'queued' | 'delivered' };
+export type SentMessage = {
+  id: number;
+  memberId: string;
+  recipient: string;
+  phone: string;
+  kind: MessageKind;
+  text: string;
+  trigger: string;
+  status: 'queued' | 'delivered';
+};
 
 type State = { selectedId: string | null; messages: SentMessage[]; lastCheck: string | null };
 type Action =
@@ -20,7 +29,10 @@ function queue(state: State, memberId: string, kind: MessageKind, trigger: strin
   const member = MEMBERS.find((m) => m.id === memberId);
   const text = member && renderMessage(kind, member);
   if (!member || !text) return state.messages;
-  return [...state.messages, { id: state.messages.length + 1, memberId, recipient: member.fullName, phone: member.phone, kind, text, trigger, status: 'queued' }];
+  return [
+    ...state.messages,
+    { id: state.messages.length + 1, memberId, recipient: member.fullName, phone: member.phone, kind, text, trigger, status: 'queued' },
+  ];
 }
 
 function reducer(state: State, action: Action): State {
@@ -36,7 +48,10 @@ function reducer(state: State, action: Action): State {
         next = { ...next, messages: queue(next, member.id, 'birthday', 'Scheduled daily check') };
       }
       const found = next.messages.length - state.messages.length;
-      return { ...next, lastCheck: found === 0 ? 'No birthdays today.' : `Found ${found} birthday${found === 1 ? '' : 's'} today and queued greetings.` };
+      return {
+        ...next,
+        lastCheck: found === 0 ? 'No birthdays today.' : `Found ${found} birthday${found === 1 ? '' : 's'} today and queued greetings.`,
+      };
     }
     case 'delivered':
       return { ...state, messages: state.messages.map((m) => (m.status === 'queued' ? { ...m, status: 'delivered' } : m)) };

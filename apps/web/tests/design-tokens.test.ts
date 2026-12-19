@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 const SRC = join(import.meta.dirname, '..', 'src');
 const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
-const RAW_COLOR = new RegExp(`\\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|placeholder|decoration|shadow)-(?:${PALETTE})-\\d{2,3}\\b|#[0-9a-fA-F]{3,8}\\b`);
+const RAW_COLOR = new RegExp(
+  `\\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|placeholder|decoration|shadow)-(?:${PALETTE})-\\d{2,3}\\b|#[0-9a-fA-F]{3,8}\\b`,
+);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -3,12 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '@/app/providers';
 import { ProjectForm } from '@/features/admin-projects/components/ProjectForm';
-import {
-  EMPTY_PROJECT_FORM,
-  type ProjectFormValues,
-  toCreateProjectBody,
-  toUpdateProjectBody,
-} from '@/features/admin-projects/project-form.schema';
+import { EMPTY_PROJECT_FORM, type ProjectFormValues, toCreateProjectBody, toUpdateProjectBody } from '@/features/admin-projects/project-form.schema';
 import { ApiError } from '@/lib/api/api-error';
 import { slugify } from '@/lib/slugify';
 import { createFakeAuth } from './helpers/fake-auth';
@@ -106,7 +101,12 @@ describe('project form', () => {
 
   it('shows API field errors, slug conflicts and other failures', async () => {
     const failures = [
-      new ApiError({ status: 400, code: 'VALIDATION_ERROR', message: 'Invalid.', details: [{ field: 'overview', message: 'Overview is too vague.' }] }),
+      new ApiError({
+        status: 400,
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid.',
+        details: [{ field: 'overview', message: 'Overview is too vague.' }],
+      }),
       new ApiError({ status: 409, code: 'CONFLICT', message: 'A project with this slug already exists.' }),
       new ApiError({ status: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Boom' }),
     ];
@@ -141,7 +141,10 @@ describe('project form payloads', () => {
   });
 
   it('sends only changed fields, never publication state, when updating', () => {
-    expect(toUpdateProjectBody({ ...EXISTING, title: 'New', published: false, endDate: '2024-06-30' }, EXISTING)).toEqual({ title: 'New', endDate: '2024-06-30' });
+    expect(toUpdateProjectBody({ ...EXISTING, title: 'New', published: false, endDate: '2024-06-30' }, EXISTING)).toEqual({
+      title: 'New',
+      endDate: '2024-06-30',
+    });
     expect(toUpdateProjectBody(EXISTING, EXISTING)).toEqual({});
   });
 

@@ -16,7 +16,8 @@ type State = {
   autoPoll: boolean;
 };
 
-type Action = { type: 'toggleFailure'; deviceId: string } | { type: 'toggleSpike' } | { type: 'poll' } | { type: 'toggleAutoPoll' } | { type: 'reset' };
+type Action =
+  { type: 'toggleFailure'; deviceId: string } | { type: 'toggleSpike' } | { type: 'poll' } | { type: 'toggleAutoPoll' } | { type: 'reset' };
 
 const allUp = Object.fromEntries(DEVICES.map((d) => [d.id, 'up' as DetectedStatus]));
 const initialState: State = { failed: [], spike: false, poll: 1, detected: allUp, highUtilization: false, alerts: [], autoPoll: true };
@@ -49,7 +50,9 @@ function runPoll(state: State): State {
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'toggleFailure': {
-      const failed = state.failed.includes(action.deviceId) ? state.failed.filter((id) => id !== action.deviceId) : [...state.failed, action.deviceId];
+      const failed = state.failed.includes(action.deviceId)
+        ? state.failed.filter((id) => id !== action.deviceId)
+        : [...state.failed, action.deviceId];
       return { ...state, failed };
     }
     case 'toggleSpike':

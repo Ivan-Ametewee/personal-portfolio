@@ -29,7 +29,10 @@ describe('admin experience CRUD', () => {
 
   it('validates dates before calling the service', async () => {
     const { app, adminExperience } = setup();
-    const res = await request(app).post('/api/v1/admin/experience').set(asAdmin).send({ ...body, endDate: '2025-06-01' });
+    const res = await request(app)
+      .post('/api/v1/admin/experience')
+      .set(asAdmin)
+      .send({ ...body, endDate: '2025-06-01' });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].field).toBe('endDate');
     expect(adminExperience.create).not.toHaveBeenCalled();

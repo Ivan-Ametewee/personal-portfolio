@@ -78,8 +78,12 @@ export function AdminTechnologiesPage() {
 
       <div className="mt-8">
         {technologies.isPending && <LoadingState label="Loading technologies…" />}
-        {technologies.isError && <ErrorState title="Technologies could not be loaded" error={technologies.error} onRetry={() => void technologies.refetch()} />}
-        {technologies.data?.length === 0 && editing?.kind !== 'new' && <EmptyState title="No technologies yet" description="Add technologies to link them to projects." />}
+        {technologies.isError && (
+          <ErrorState title="Technologies could not be loaded" error={technologies.error} onRetry={() => void technologies.refetch()} />
+        )}
+        {technologies.data?.length === 0 && editing?.kind !== 'new' && (
+          <EmptyState title="No technologies yet" description="Add technologies to link them to projects." />
+        )}
         {all.length > 0 && (
           <ul className="divide-y rounded-lg border">
             {all.map((tech) => (

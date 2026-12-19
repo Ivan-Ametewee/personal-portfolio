@@ -66,7 +66,11 @@ describe('mobile navigation', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(button.getAttribute('aria-label')).toBe('Close menu');
     expect(panel.hidden).toBe(false);
-    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['About', 'Projects', 'Experience', 'Contact']);
+    expect(
+      within(panel)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['About', 'Projects', 'Experience', 'Contact']);
 
     fireEvent.click(button);
     expect(panel.hidden).toBe(true);

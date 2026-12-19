@@ -37,7 +37,11 @@ export default function RegiPayDemo() {
       <section aria-labelledby="regipay-step" className="rounded-lg border bg-card p-5 sm:p-6">
         <ol aria-label="Registration progress" className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {STEPS.map((s, i) => (
-            <li key={s.id} aria-current={i === stepIndex ? 'step' : undefined} className={cn(i === stepIndex ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+            <li
+              key={s.id}
+              aria-current={i === stepIndex ? 'step' : undefined}
+              className={cn(i === stepIndex ? 'font-semibold text-foreground' : 'text-muted-foreground')}
+            >
               {i + 1}. {s.label}
             </li>
           ))}
@@ -48,7 +52,11 @@ export default function RegiPayDemo() {
 
         {state.step === 'details' && <DetailsStep defaultValues={state.attendee} onNext={(attendee) => dispatch({ type: 'details', attendee })} />}
         {state.step === 'ticket' && (
-          <TicketStep initial={state.selection} onBack={() => dispatch({ type: 'back' })} onNext={(selection) => dispatch({ type: 'ticket', selection })} />
+          <TicketStep
+            initial={state.selection}
+            onBack={() => dispatch({ type: 'back' })}
+            onNext={(selection) => dispatch({ type: 'ticket', selection })}
+          />
         )}
         {state.step === 'review' && state.attendee && (
           <div className="space-y-5">

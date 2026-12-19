@@ -63,7 +63,11 @@ export function TicketStep({ initial, onBack, onNext }: { initial: Selection; on
       </fieldset>
       <div className="max-w-40 space-y-2">
         <Label htmlFor="regipay-quantity">Quantity</Label>
-        <NativeSelect id="regipay-quantity" value={selection.quantity} onChange={(e) => setSelection({ ...selection, quantity: Number(e.target.value) })}>
+        <NativeSelect
+          id="regipay-quantity"
+          value={selection.quantity}
+          onChange={(e) => setSelection({ ...selection, quantity: Number(e.target.value) })}
+        >
           {Array.from({ length: MAX_QUANTITY }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
               {n}

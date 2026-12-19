@@ -7,15 +7,25 @@ import { createTestApp } from '../helpers/test-app.js';
 const now = new Date();
 const category = { id: 'sc-1', name: 'Networking', description: null, displayOrder: 0, createdAt: now, updatedAt: now };
 const skill = (id: string, name: string, displayOrder: number) => ({
-  id, categoryId: category.id, name, description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE' as const,
-  displayOrder, published: true, createdAt: now, updatedAt: now,
+  id,
+  categoryId: category.id,
+  name,
+  description: null,
+  proficiencyLevel: 'HANDS_ON_EXPERIENCE' as const,
+  displayOrder,
+  published: true,
+  createdAt: now,
+  updatedAt: now,
 });
 const dhcp = skill('s-1', 'DHCP', 0);
 const vlans = skill('s-2', 'VLANs', 1);
 
 const app = createTestApp({
   skills: createSkillService({
-    findPublishedSkills: async () => [{ ...dhcp, category }, { ...vlans, category }],
+    findPublishedSkills: async () => [
+      { ...dhcp, category },
+      { ...vlans, category },
+    ],
     findCategoriesWithPublishedSkills: async () => [{ ...category, skills: [dhcp, vlans] }],
   }),
 });
@@ -25,7 +35,11 @@ describe('GET /api/v1/skills', () => {
     const res = await request(app).get('/api/v1/skills');
     expect(res.status).toBe(200);
     expect(res.body.data.items[0]).toEqual({
-      id: 's-1', name: 'DHCP', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE', category: { id: 'sc-1', name: 'Networking' },
+      id: 's-1',
+      name: 'DHCP',
+      description: null,
+      proficiencyLevel: 'HANDS_ON_EXPERIENCE',
+      category: { id: 'sc-1', name: 'Networking' },
     });
     expect(res.body.data.items[0]).not.toHaveProperty('published');
   });
@@ -37,7 +51,9 @@ describe('GET /api/v1/skill-categories', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.items).toEqual([
       {
-        id: 'sc-1', name: 'Networking', description: null,
+        id: 'sc-1',
+        name: 'Networking',
+        description: null,
         skills: [
           { id: 's-1', name: 'DHCP', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE' },
           { id: 's-2', name: 'VLANs', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE' },

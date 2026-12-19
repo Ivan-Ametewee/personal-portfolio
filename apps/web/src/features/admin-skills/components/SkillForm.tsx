@@ -15,7 +15,11 @@ import { PROFICIENCY_LEVELS, type SkillFormValues, skillFormSchema } from '../sk
 const FIELDS = Object.keys(skillFormSchema.shape) as (keyof SkillFormValues)[];
 
 /** Controlled select (see ProjectForm): options may load after the form mounts. */
-function Select({ control, name, ...props }: { control: Control<SkillFormValues>; name: 'categoryId' | 'proficiencyLevel' } & Omit<ComponentProps<'select'>, 'name'>) {
+function Select({
+  control,
+  name,
+  ...props
+}: { control: Control<SkillFormValues>; name: 'categoryId' | 'proficiencyLevel' } & Omit<ComponentProps<'select'>, 'name'>) {
   const {
     field: { ref, ...field },
   } = useController({ control, name });

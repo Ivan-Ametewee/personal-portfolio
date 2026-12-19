@@ -3,7 +3,14 @@ import { z } from 'zod';
 import type { ProjectStatus, ProjectType } from '@/features/projects/projects.types';
 import type { AdminProject } from './admin-projects.types';
 
-export const PROJECT_STATUSES = ['CONCEPT', 'IN_PROGRESS', 'PROTOTYPE', 'COMPLETED', 'MAINTENANCE', 'ARCHIVED'] as const satisfies readonly ProjectStatus[];
+export const PROJECT_STATUSES = [
+  'CONCEPT',
+  'IN_PROGRESS',
+  'PROTOTYPE',
+  'COMPLETED',
+  'MAINTENANCE',
+  'ARCHIVED',
+] as const satisfies readonly ProjectStatus[];
 export const PROJECT_TYPES = ['PERSONAL', 'ACADEMIC', 'PROFESSIONAL', 'CLIENT', 'EXPERIMENTAL'] as const satisfies readonly ProjectType[];
 
 const required = (label: string, max: number) =>

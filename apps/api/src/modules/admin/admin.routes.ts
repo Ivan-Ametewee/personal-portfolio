@@ -19,7 +19,20 @@ export interface AdminMeDto {
 }
 
 /** Routes mounted behind `adminGuard`; `req.admin` is always set here. */
-export function createAdminRouter(services: Pick<AppServices, 'adminProjects' | 'adminExperience' | 'adminEducation' | 'adminSkills' | 'adminTechnologies' | 'adminContactMessages' | 'adminDashboard' | 'adminMedia' | 'adminProfile'>): Router {
+export function createAdminRouter(
+  services: Pick<
+    AppServices,
+    | 'adminProjects'
+    | 'adminExperience'
+    | 'adminEducation'
+    | 'adminSkills'
+    | 'adminTechnologies'
+    | 'adminContactMessages'
+    | 'adminDashboard'
+    | 'adminMedia'
+    | 'adminProfile'
+  >,
+): Router {
   const router = Router();
   router.get('/me', (req, res) => {
     const { id, email, role } = req.admin!;

@@ -54,9 +54,7 @@ describe('AuthProvider', () => {
 
   it('gives the API client the current access token', async () => {
     const { client } = createFakeAuth(fakeSession());
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(new Response('{"success":true,"data":{}}', { status: 200 }));
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"success":true,"data":{}}', { status: 200 }));
     render(
       <AppProviders authClient={client}>
         <Status />

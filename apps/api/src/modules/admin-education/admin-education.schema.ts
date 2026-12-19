@@ -15,9 +15,7 @@ const educationFields = {
 };
 
 export function educationRuleViolations(e: { startDate: string | null; endDate: string | null }) {
-  return e.startDate && e.endDate && e.endDate < e.startDate
-    ? [{ field: 'endDate', message: 'End date cannot be before the start date.' }]
-    : [];
+  return e.startDate && e.endDate && e.endDate < e.startDate ? [{ field: 'endDate', message: 'End date cannot be before the start date.' }] : [];
 }
 
 export const createEducationSchema = z

@@ -56,7 +56,9 @@ export function EditProjectPage() {
       <div className="mt-8">
         {project.isPending && <LoadingState label="Loading project…" />}
         {notFound && <ErrorState title="This project does not exist" error={project.error} />}
-        {project.isError && !notFound && <ErrorState title="The project could not be loaded" error={project.error} onRetry={() => void project.refetch()} />}
+        {project.isError && !notFound && (
+          <ErrorState title="The project could not be loaded" error={project.error} onRetry={() => void project.refetch()} />
+        )}
         {/* Restart the form when another project is opened or archiving changes its status, so a later
             save cannot send the stale status back. */}
         {project.data && <EditForm key={`${project.data.id}:${project.data.status}`} project={project.data} />}

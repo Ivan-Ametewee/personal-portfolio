@@ -7,11 +7,36 @@ import { renderRoute } from './helpers/render-route';
 
 const ID = '0b7c3f0e-1111-4c4c-9a9a-123456789abc';
 const BASE: Record<string, unknown> & { published: boolean } = {
-  id: ID, title: 'AutoDoc', slug: 'autodoc', shortDescription: 'Diagnostics.', overview: 'Overview.', problemStatement: null, objectives: [],
-  solution: null, contribution: 'All of it.', architecture: null, implementationDetails: null, challenges: [], lessonsLearned: [],
-  category: { id: 'cat-1', name: 'Software Engineering', slug: 'software-engineering' }, status: 'PROTOTYPE', projectType: 'PERSONAL',
-  demoType: 'NONE', demoPath: null, repositoryUrl: null, liveUrl: null, featured: false, published: false, displayOrder: 0,
-  startDate: null, endDate: null, technologies: [], features: [], publishedAt: null, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+  id: ID,
+  title: 'AutoDoc',
+  slug: 'autodoc',
+  shortDescription: 'Diagnostics.',
+  overview: 'Overview.',
+  problemStatement: null,
+  objectives: [],
+  solution: null,
+  contribution: 'All of it.',
+  architecture: null,
+  implementationDetails: null,
+  challenges: [],
+  lessonsLearned: [],
+  category: { id: 'cat-1', name: 'Software Engineering', slug: 'software-engineering' },
+  status: 'PROTOTYPE',
+  projectType: 'PERSONAL',
+  demoType: 'NONE',
+  demoPath: null,
+  repositoryUrl: null,
+  liveUrl: null,
+  featured: false,
+  published: false,
+  displayOrder: 0,
+  startDate: null,
+  endDate: null,
+  technologies: [],
+  features: [],
+  publishedAt: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 const path = `/admin/projects/${ID}`;
 const section = () => screen.getByRole('region', { name: 'Publication' });
@@ -59,13 +84,21 @@ describe('project publication controls', () => {
   });
 
   it('lists the reasons when publishing is refused', async () => {
-    stubProject({ ...BASE, contribution: null }, {
-      status: 400,
-      body: {
-        success: false,
-        error: { code: 'VALIDATION_ERROR', message: 'Not publishable.', details: [{ field: 'contribution', message: 'A contribution description is required to publish.' }], requestId: 'r' },
+    stubProject(
+      { ...BASE, contribution: null },
+      {
+        status: 400,
+        body: {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Not publishable.',
+            details: [{ field: 'contribution', message: 'A contribution description is required to publish.' }],
+            requestId: 'r',
+          },
+        },
       },
-    });
+    );
     renderRoute(`${path}/edit`, { session: fakeSession() });
     fireEvent.click(await within(await screen.findByRole('region', { name: 'Publication' })).findByRole('button', { name: 'Publish' }));
     const alert = await within(section()).findByRole('alert');

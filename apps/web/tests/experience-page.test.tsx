@@ -17,7 +17,12 @@ describe('experience page', () => {
     stubApi({
       '/experience': {
         status: 200,
-        data: { items: [{ ...EXPERIENCE[0], description: 'First.\n\nSecond.', achievements: ['Cut costs'], technologies: ['TypeScript', 'AWS'] }, EXPERIENCE[1]] },
+        data: {
+          items: [
+            { ...EXPERIENCE[0], description: 'First.\n\nSecond.', achievements: ['Cut costs'], technologies: ['TypeScript', 'AWS'] },
+            EXPERIENCE[1],
+          ],
+        },
       },
     });
     renderRoute('/experience');

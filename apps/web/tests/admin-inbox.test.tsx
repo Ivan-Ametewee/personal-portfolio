@@ -5,8 +5,16 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const message = (o: object) => ({
-  id: 'm-1', fullName: 'Ama Mensah', email: 'ama@example.com', subject: 'Internship opportunity', message: 'Hello,\nAre you available?',
-  status: 'UNREAD', source: 'contact-page', createdAt: '2026-12-01T10:30:00.000Z', updatedAt: '2026-12-01T10:30:00.000Z', ...o,
+  id: 'm-1',
+  fullName: 'Ama Mensah',
+  email: 'ama@example.com',
+  subject: 'Internship opportunity',
+  message: 'Hello,\nAre you available?',
+  status: 'UNREAD',
+  source: 'contact-page',
+  createdAt: '2026-12-01T10:30:00.000Z',
+  updatedAt: '2026-12-01T10:30:00.000Z',
+  ...o,
 });
 const MESSAGES = [message({}), message({ id: 'm-2', fullName: 'Kofi Boateng', subject: 'Project question', status: 'REPLIED' })];
 
@@ -85,7 +93,12 @@ describe('admin contact inbox', () => {
   });
 
   it('reports a message that does not exist', async () => {
-    stubApi({ '/admin/contact-messages/missing': { status: 404, body: { success: false, error: { code: 'NOT_FOUND', message: 'Contact message not found.', requestId: 'r' } } } });
+    stubApi({
+      '/admin/contact-messages/missing': {
+        status: 404,
+        body: { success: false, error: { code: 'NOT_FOUND', message: 'Contact message not found.', requestId: 'r' } },
+      },
+    });
     renderRoute('/admin/messages/missing', { session: fakeSession() });
     expect(await screen.findByText('This message does not exist')).toBeTruthy();
   });

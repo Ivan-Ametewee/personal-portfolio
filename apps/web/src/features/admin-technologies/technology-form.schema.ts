@@ -3,8 +3,19 @@ import { z } from 'zod';
 import type { TechnologyCategory } from '@/features/projects/projects.types';
 
 export const TECHNOLOGY_CATEGORIES = [
-  'PROGRAMMING_LANGUAGE', 'FRONTEND', 'BACKEND', 'DATABASE', 'MOBILE', 'NETWORKING', 'EMBEDDED_SYSTEMS',
-  'CLOUD_INFRASTRUCTURE', 'MONITORING', 'DEVELOPMENT_TOOLS', 'AI_DATA', 'PAYMENT_INTEGRATION', 'OTHER',
+  'PROGRAMMING_LANGUAGE',
+  'FRONTEND',
+  'BACKEND',
+  'DATABASE',
+  'MOBILE',
+  'NETWORKING',
+  'EMBEDDED_SYSTEMS',
+  'CLOUD_INFRASTRUCTURE',
+  'MONITORING',
+  'DEVELOPMENT_TOOLS',
+  'AI_DATA',
+  'PAYMENT_INTEGRATION',
+  'OTHER',
 ] as const satisfies readonly TechnologyCategory[];
 
 /** GET /admin/technologies item. */
@@ -37,7 +48,8 @@ export function technologyFormSchema(taken: { names: Set<string>; slugs: Set<str
       websiteUrl: blankOrUrl,
     })
     .superRefine((v, ctx) => {
-      if (taken.names.has(v.name.trim().toLowerCase())) ctx.addIssue({ code: 'custom', path: ['name'], message: 'A technology with this name already exists.' });
+      if (taken.names.has(v.name.trim().toLowerCase()))
+        ctx.addIssue({ code: 'custom', path: ['name'], message: 'A technology with this name already exists.' });
       if (taken.slugs.has(v.slug)) ctx.addIssue({ code: 'custom', path: ['slug'], message: 'A technology with this slug already exists.' });
     });
 }

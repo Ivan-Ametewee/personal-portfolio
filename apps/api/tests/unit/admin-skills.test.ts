@@ -8,8 +8,15 @@ const CAT = 'c0000000-0000-4000-8000-000000000001';
 const ID = 's0000000-0000-4000-8000-000000000001'.replace('s', 'a');
 const now = new Date('2026-01-01T00:00:00Z');
 const row = {
-  id: ID, categoryId: CAT, name: 'DHCP', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE' as const,
-  displayOrder: 2, published: false, createdAt: now, updatedAt: now,
+  id: ID,
+  categoryId: CAT,
+  name: 'DHCP',
+  description: null,
+  proficiencyLevel: 'HANDS_ON_EXPERIENCE' as const,
+  displayOrder: 2,
+  published: false,
+  createdAt: now,
+  updatedAt: now,
   category: { id: CAT, name: 'Networking', description: null, displayOrder: 0, createdAt: now, updatedAt: now },
 };
 const prismaError = (code: string) => new Prisma.PrismaClientKnownRequestError('x', { code, clientVersion: 'test' });
@@ -40,9 +47,15 @@ describe('admin skill service', () => {
   it('lists skills including unpublished ones with display order', async () => {
     const [dto] = await setup().service.list();
     expect(dto).toEqual({
-      id: ID, name: 'DHCP', description: null, proficiencyLevel: 'HANDS_ON_EXPERIENCE',
-      category: { id: CAT, name: 'Networking' }, displayOrder: 2, published: false,
-      createdAt: now.toISOString(), updatedAt: now.toISOString(),
+      id: ID,
+      name: 'DHCP',
+      description: null,
+      proficiencyLevel: 'HANDS_ON_EXPERIENCE',
+      category: { id: CAT, name: 'Networking' },
+      displayOrder: 2,
+      published: false,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
     });
   });
 
@@ -62,8 +75,12 @@ describe('admin skill service', () => {
   });
 
   it('maps duplicate names to 409 and missing skills to 404', async () => {
-    await expect(setup({ create: async () => Promise.reject(prismaError('P2002')) }).service.create({ categoryId: CAT, name: 'DHCP' })).rejects.toMatchObject({ statusCode: 409 });
-    await expect(setup({ update: async () => Promise.reject(prismaError('P2025')) }).service.update(ID, { name: 'X' })).rejects.toMatchObject({ statusCode: 404 });
+    await expect(
+      setup({ create: async () => Promise.reject(prismaError('P2002')) }).service.create({ categoryId: CAT, name: 'DHCP' }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+    await expect(setup({ update: async () => Promise.reject(prismaError('P2025')) }).service.update(ID, { name: 'X' })).rejects.toMatchObject({
+      statusCode: 404,
+    });
     await expect(setup({ delete: async () => Promise.reject(prismaError('P2025')) }).service.delete(ID)).rejects.toMatchObject({ statusCode: 404 });
   });
 });

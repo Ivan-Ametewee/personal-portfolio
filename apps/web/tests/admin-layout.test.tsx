@@ -22,7 +22,9 @@ describe('admin layout', () => {
     stubApi();
     renderRoute('/admin/projects/new', { session: fakeSession() });
     await screen.findByRole('heading', { level: 1, name: 'Create project' });
-    const current = within(adminNav()).getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
+    const current = within(adminNav())
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page');
     expect(current.map((link) => link.textContent)).toEqual(['Projects']);
   });
 

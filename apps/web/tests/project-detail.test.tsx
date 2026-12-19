@@ -76,9 +76,22 @@ describe('project detail page', () => {
     renderRoute(detailPath);
     await screen.findByRole('heading', { level: 1 });
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(['Overview', 'Problem', 'Objectives', 'Solution', 'My contribution', 'Features', 'Architecture', 'Challenges', 'Technologies', 'Screenshots']);
+    expect(headings).toEqual([
+      'Overview',
+      'Problem',
+      'Objectives',
+      'Solution',
+      'My contribution',
+      'Features',
+      'Architecture',
+      'Challenges',
+      'Technologies',
+      'Screenshots',
+    ]);
     expect(screen.getByText('A second overview paragraph.')).toBeTruthy();
-    const features = within(screen.getByRole('region', { name: 'Features' })).getAllByRole('term').map((t) => t.textContent);
+    const features = within(screen.getByRole('region', { name: 'Features' }))
+      .getAllByRole('term')
+      .map((t) => t.textContent);
     expect(features).toEqual(['First', 'Second']);
     const tech = screen.getByRole('complementary', { name: 'Technologies' });
     expect(tech.textContent).toContain('Frontend');
@@ -117,7 +130,12 @@ describe('project detail page', () => {
     stubApi({
       [detailPath]: {
         status: 200,
-        data: { ...MINIMAL, demo: { enabled: true, type: 'INTERACTIVE', path: '//evil.test/x' }, repositoryUrl: 'javascript:alert(1)', liveUrl: 'ftp://x.test' },
+        data: {
+          ...MINIMAL,
+          demo: { enabled: true, type: 'INTERACTIVE', path: '//evil.test/x' },
+          repositoryUrl: 'javascript:alert(1)',
+          liveUrl: 'ftp://x.test',
+        },
       },
     });
     renderRoute(detailPath);

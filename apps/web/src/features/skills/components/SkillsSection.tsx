@@ -11,9 +11,7 @@ export function SkillsSection() {
       <h2 id="skills-heading" className="text-3xl font-semibold">
         Skills
       </h2>
-      <p className="mt-3 max-w-reading text-muted-foreground">
-        Labels describe how I have used each skill. They are not certifications.
-      </p>
+      <p className="mt-3 max-w-reading text-muted-foreground">Labels describe how I have used each skill. They are not certifications.</p>
       <div className="mt-8">
         {categories.isPending && <LoadingState label="Loading skills…" />}
         {categories.isError && <ErrorState title="Skills could not be loaded" error={categories.error} onRetry={() => void categories.refetch()} />}

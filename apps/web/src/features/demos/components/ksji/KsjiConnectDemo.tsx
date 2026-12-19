@@ -36,20 +36,34 @@ export default function KsjiConnectDemo() {
             <caption className="sr-only">Fictional members</caption>
             <thead className="text-muted-foreground">
               <tr className="border-b">
-                <th scope="col" className="py-2 pr-4 font-medium">Name</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Phone</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Birthday</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Last payment</th>
-                <th scope="col" className="py-2 font-medium"><span className="sr-only">Action</span></th>
+                <th scope="col" className="py-2 pr-4 font-medium">
+                  Name
+                </th>
+                <th scope="col" className="py-2 pr-4 font-medium">
+                  Phone
+                </th>
+                <th scope="col" className="py-2 pr-4 font-medium">
+                  Birthday
+                </th>
+                <th scope="col" className="py-2 pr-4 font-medium">
+                  Last payment
+                </th>
+                <th scope="col" className="py-2 font-medium">
+                  <span className="sr-only">Action</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {MEMBERS.map((member) => (
                 <tr key={member.id} className={cn('border-b last:border-0', state.selectedId === member.id && 'bg-accent')}>
-                  <th scope="row" className="py-2 pr-4 font-medium">{member.fullName}</th>
+                  <th scope="row" className="py-2 pr-4 font-medium">
+                    {member.fullName}
+                  </th>
                   <td className="whitespace-nowrap py-2 pr-4 tabular-nums">{member.phone}</td>
                   <td className="py-2 pr-4">{formatBirthday(member.birthday)}</td>
-                  <td className="py-2 pr-4">{member.lastPayment ? `${cedis(member.lastPayment.amount)} on ${formatDay(member.lastPayment.date)}` : 'None'}</td>
+                  <td className="py-2 pr-4">
+                    {member.lastPayment ? `${cedis(member.lastPayment.amount)} on ${formatDay(member.lastPayment.date)}` : 'None'}
+                  </td>
                   <td className="py-2 text-right">
                     <Button
                       size="sm"

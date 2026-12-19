@@ -9,7 +9,10 @@ import type { Attendee } from '../../data/regipay';
 const schema = z.object({
   fullName: z.string().trim().min(2, 'Enter a name of at least 2 characters.').max(120, 'Name must be at most 120 characters.'),
   email: emailSchema,
-  phone: z.string().trim().regex(/^\+?[\d\s-]{9,16}$/, 'Enter a phone number of 9 to 16 digits.'),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[\d\s-]{9,16}$/, 'Enter a phone number of 9 to 16 digits.'),
 });
 
 export function DetailsStep({ defaultValues, onNext }: { defaultValues: Attendee | null; onNext: (attendee: Attendee) => void }) {

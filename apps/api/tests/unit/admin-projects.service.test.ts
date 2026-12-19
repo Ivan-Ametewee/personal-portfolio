@@ -83,7 +83,10 @@ describe('admin project service: create', () => {
 
 describe('admin project service: list', () => {
   it('passes publication and other filters through and paginates', async () => {
-    const rows = [detailRecord({ id: '00000000-0000-4000-8000-000000000001', displayOrder: 0 }), detailRecord({ id: '00000000-0000-4000-8000-000000000002', displayOrder: 1 })];
+    const rows = [
+      detailRecord({ id: '00000000-0000-4000-8000-000000000001', displayOrder: 0 }),
+      detailRecord({ id: '00000000-0000-4000-8000-000000000002', displayOrder: 1 }),
+    ];
     const { service, repository } = setup({ findMany: vi.fn(async () => rows) });
     const page = await service.list({ limit: 1, published: false, status: 'ARCHIVED' });
     expect(repository.findMany).toHaveBeenCalledWith({ published: false, status: 'ARCHIVED' }, 1, undefined);
@@ -113,7 +116,8 @@ describe('admin project service: getById', () => {
 
 describe('admin project service: update', () => {
   const ID = '550e8400-e29b-41d4-a716-446655440001';
-  const draft = () => detailRecord({ published: false, categoryId: null, contribution: null, startDate: new Date('2026-03-01T00:00:00Z'), endDate: null });
+  const draft = () =>
+    detailRecord({ published: false, categoryId: null, contribution: null, startDate: new Date('2026-03-01T00:00:00Z'), endDate: null });
 
   it('passes only the supplied fields to the repository', async () => {
     const { service, repository } = setup({ findById: vi.fn(async () => draft()) });

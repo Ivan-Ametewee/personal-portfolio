@@ -73,9 +73,15 @@ export default function ForeSightDemo() {
             <caption className="sr-only">Sample transactions</caption>
             <thead className="text-muted-foreground">
               <tr className="border-b">
-                <th scope="col" className="py-2 pr-3 font-medium">Record</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Details</th>
-                <th scope="col" className="py-2 text-right font-medium">Amount</th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Record
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Details
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  Amount
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -108,7 +114,8 @@ export default function ForeSightDemo() {
 
       <Panel id="foresight-ask" title="Ask about the numbers">
         <p className="text-sm text-muted-foreground">
-          Answers here are worked out in your browser from the ledger by a scripted analyst. The real product uses an AI model; this demo calls no AI service.
+          Answers here are worked out in your browser from the ledger by a scripted analyst. The real product uses an AI model; this demo calls no AI
+          service.
         </p>
         <div role="group" aria-label="Sample questions" className="mt-4 flex flex-col gap-2">
           {questions(state.ledger).map((q) => (

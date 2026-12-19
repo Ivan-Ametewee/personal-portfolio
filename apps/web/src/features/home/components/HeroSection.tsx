@@ -48,9 +48,7 @@ export function HeroSection() {
           )}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link to="/projects">
-                View projects
-              </Link>
+              <Link to="/projects">View projects</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/contact">Get in touch</Link>

@@ -41,7 +41,10 @@ function ProfileForm({ profile }: { profile: AdminProfile }) {
     <form noValidate onSubmit={submit} className="space-y-8">
       {saved && (
         <p role="status" className="rounded-md border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground">
-          Saved the profile. <Link to="/about" className="font-medium underline underline-offset-4">View the About page</Link>
+          Saved the profile.{' '}
+          <Link to="/about" className="font-medium underline underline-offset-4">
+            View the About page
+          </Link>
         </p>
       )}
       {submitError !== null && (
@@ -60,7 +63,11 @@ function ProfileForm({ profile }: { profile: AdminProfile }) {
             {(control) => <Input {...control} {...form.register('location')} maxLength={160} />}
           </FormField>
         </div>
-        <FormField label="Headline" error={errors.headline?.message} hint="Separate roles with | to show them as a list, for example Software Developer | IT Infrastructure.">
+        <FormField
+          label="Headline"
+          error={errors.headline?.message}
+          hint="Separate roles with | to show them as a list, for example Software Developer | IT Infrastructure."
+        >
           {(control) => <Input {...control} {...form.register('headline')} maxLength={240} />}
         </FormField>
         <FormField label="Biography (optional)" error={errors.biography?.message} hint="Leave a blank line between paragraphs.">
@@ -97,7 +104,9 @@ export function ProfileEditorPage() {
       <div className="mt-8">
         {profile.isPending && <LoadingState label="Loading profile…" />}
         {missing && <ErrorState title="No profile has been set up yet" error={profile.error} />}
-        {profile.isError && !missing && <ErrorState title="The profile could not be loaded" error={profile.error} onRetry={() => void profile.refetch()} />}
+        {profile.isError && !missing && (
+          <ErrorState title="The profile could not be loaded" error={profile.error} onRetry={() => void profile.refetch()} />
+        )}
         {profile.data && <ProfileForm profile={profile.data} />}
       </div>
     </div>

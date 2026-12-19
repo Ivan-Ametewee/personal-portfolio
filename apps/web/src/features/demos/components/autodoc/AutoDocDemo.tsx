@@ -55,7 +55,11 @@ export default function AutoDocDemo() {
           <p role="status" className="text-sm">
             Status:{' '}
             <strong>
-              {state.connection === 'connected' ? 'Connected to the demo adapter' : state.connection === 'connecting' ? 'Connecting…' : 'Not connected'}
+              {state.connection === 'connected'
+                ? 'Connected to the demo adapter'
+                : state.connection === 'connecting'
+                  ? 'Connecting…'
+                  : 'Not connected'}
             </strong>
           </p>
           {connected ? (

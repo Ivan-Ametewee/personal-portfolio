@@ -9,8 +9,7 @@ export interface DetectedFileType {
   mediaType: Extract<MediaType, 'IMAGE' | 'DOCUMENT'>;
 }
 
-const startsWith = (buf: Buffer, bytes: number[], offset = 0) =>
-  buf.length >= offset + bytes.length && bytes.every((b, i) => buf[offset + i] === b);
+const startsWith = (buf: Buffer, bytes: number[], offset = 0) => buf.length >= offset + bytes.length && bytes.every((b, i) => buf[offset + i] === b);
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
 
 /** Identifies supported formats from their content (magic bytes), not the filename or header. */
@@ -26,17 +25,13 @@ export function detectFileType(buf: Buffer): DetectedFileType | null {
   return null;
 }
 
-const invalidType = () =>
-  new AppError(415, ErrorCode.INVALID_FILE_TYPE, 'Unsupported file type. Upload a JPEG, PNG, WebP or PDF file.');
+const invalidType = () => new AppError(415, ErrorCode.INVALID_FILE_TYPE, 'Unsupported file type. Upload a JPEG, PNG, WebP or PDF file.');
 
 /**
  * Validates an upload's size and real content type. A declared MIME type that disagrees with
  * the content is rejected, so a renamed or mislabelled file cannot pass as another format.
  */
-export function validateMediaFile(
-  file: { buffer: Buffer; declaredMimeType?: string },
-  maxBytes: number,
-): DetectedFileType {
+export function validateMediaFile(file: { buffer: Buffer; declaredMimeType?: string }, maxBytes: number): DetectedFileType {
   if (file.buffer.length > maxBytes) {
     throw new AppError(413, ErrorCode.FILE_TOO_LARGE, `File exceeds the maximum size of ${maxBytes} bytes.`);
   }

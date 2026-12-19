@@ -2,12 +2,7 @@ import { Router } from 'express';
 import { collection, ok } from '../../common/responses/api-response.js';
 import { idParamsSchema } from '../../common/validation/schemas.js';
 import { validateRequest } from '../../common/validation/validate-request.js';
-import {
-  type CreateSkillInput,
-  createSkillSchema,
-  type UpdateSkillInput,
-  updateSkillSchema,
-} from './admin-skills.schema.js';
+import { type CreateSkillInput, createSkillSchema, type UpdateSkillInput, updateSkillSchema } from './admin-skills.schema.js';
 import type { AdminSkillService } from './admin-skills.service.js';
 
 /** Mounted under /admin, behind the administrator guard. */

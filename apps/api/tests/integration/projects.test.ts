@@ -46,9 +46,7 @@ describe('GET /api/v1/projects', () => {
   it('passes supported filters to the repository', async () => {
     const findPublished = vi.fn(async () => []);
     const { app } = appWith({ findPublished });
-    const res = await request(app).get(
-      '/api/v1/projects?category=software&featured=true&status=COMPLETED&technology=react&search=%20auto%20',
-    );
+    const res = await request(app).get('/api/v1/projects?category=software&featured=true&status=COMPLETED&technology=react&search=%20auto%20');
     expect(res.status).toBe(200);
     expect(findPublished).toHaveBeenCalledWith(
       { category: 'software', featured: true, status: 'COMPLETED', technology: 'react', search: 'auto' },
@@ -88,9 +86,19 @@ describe('GET /api/v1/projects/featured', () => {
     const res = await request(app).get('/api/v1/projects/featured');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, data: { items: [expect.objectContaining({ slug: 'project-0', featured: true })] } });
-    expect(Object.keys(res.body.data.items[0]).sort()).toEqual(
-      ['category', 'coverImage', 'endDate', 'featured', 'id', 'shortDescription', 'slug', 'startDate', 'status', 'technologies', 'title'],
-    );
+    expect(Object.keys(res.body.data.items[0]).sort()).toEqual([
+      'category',
+      'coverImage',
+      'endDate',
+      'featured',
+      'id',
+      'shortDescription',
+      'slug',
+      'startDate',
+      'status',
+      'technologies',
+      'title',
+    ]);
     expect(repository.findPublished).not.toHaveBeenCalled();
   });
 

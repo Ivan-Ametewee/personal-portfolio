@@ -54,10 +54,18 @@ export function AdminProjectsPage() {
                 <caption className="sr-only">All projects, published and drafts</caption>
                 <thead className="border-b bg-secondary/60 text-muted-foreground">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-medium">Project</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Status</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Visibility</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Updated</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Project
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Status
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Visibility
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Updated
+                    </th>
                     <th scope="col" className="px-4 py-3 font-medium">
                       <span className="sr-only">Actions</span>
                     </th>

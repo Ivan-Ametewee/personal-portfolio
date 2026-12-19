@@ -5,19 +5,9 @@ import { fromDateOnly, toDateOnly } from '../../common/mapping/serialize.js';
 import { decodeCursor, toPage } from '../../common/pagination/cursor.js';
 import type { Collection } from '../../common/responses/api-response.js';
 import { projectCursorSchema } from '../projects/projects.schema.js';
-import {
-  type AdminProjectDto,
-  type AdminProjectListItemDto,
-  toAdminProjectDto,
-  toAdminProjectListItemDto,
-} from './admin-projects.mapper.js';
+import { type AdminProjectDto, type AdminProjectListItemDto, toAdminProjectDto, toAdminProjectListItemDto } from './admin-projects.mapper.js';
 import type { AdminProjectRecord, AdminProjectRepository } from './admin-projects.repository.js';
-import {
-  type CreateProjectInput,
-  type ListAdminProjectsQuery,
-  projectRuleViolations,
-  type UpdateProjectInput,
-} from './admin-projects.schema.js';
+import { type CreateProjectInput, type ListAdminProjectsQuery, projectRuleViolations, type UpdateProjectInput } from './admin-projects.schema.js';
 import { publishViolations } from './publish-rules.js';
 
 export const PROJECT_NOT_FOUND_MESSAGE = 'Project not found.';

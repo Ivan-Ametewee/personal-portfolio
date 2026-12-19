@@ -8,7 +8,9 @@ const catalogue = () => screen.getByRole('region', { name: 'Project catalogue' }
 
 describe('projects page', () => {
   it('lists published projects from /projects with accurate status', async () => {
-    const fetchSpy = stubApi({ '/projects': { status: 200, data: { items: [project(1, { status: 'IN_PROGRESS' }), project(2, { status: 'ARCHIVED' })] } } });
+    const fetchSpy = stubApi({
+      '/projects': { status: 200, data: { items: [project(1, { status: 'IN_PROGRESS' }), project(2, { status: 'ARCHIVED' })] } },
+    });
     renderRoute('/projects');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects');
     const first = await within(catalogue()).findByRole('heading', { level: 2, name: 'Project 1' });
@@ -42,8 +44,7 @@ describe('projects page', () => {
 
   it('keeps loaded projects when loading more fails', async () => {
     stubApi({
-      '/projects': (url) =>
-        url.searchParams.get('cursor') ? { status: 503 } : { status: 200, data: { items: [project(1)], nextCursor: 'c2' } },
+      '/projects': (url) => (url.searchParams.get('cursor') ? { status: 503 } : { status: 200, data: { items: [project(1)], nextCursor: 'c2' } }),
     });
     renderRoute('/projects');
     fireEvent.click(await within(catalogue()).findByRole('button', { name: 'Load more projects' }));

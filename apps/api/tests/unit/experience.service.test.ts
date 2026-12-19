@@ -16,7 +16,12 @@ describe('experience repository', () => {
 
 describe('experience service', () => {
   it('maps current and past positions with date-only values', async () => {
-    const past = experienceRow({ id: 'past', currentlyWorking: false, startDate: new Date('2023-11-01T00:00:00Z'), endDate: new Date('2023-12-31T00:00:00Z') });
+    const past = experienceRow({
+      id: 'past',
+      currentlyWorking: false,
+      startDate: new Date('2023-11-01T00:00:00Z'),
+      endDate: new Date('2023-12-31T00:00:00Z'),
+    });
     const service = createExperienceService({ findPublished: async () => [experienceRow(), past] });
     const [current, previous] = await service.listPublished();
     expect(current).toEqual({

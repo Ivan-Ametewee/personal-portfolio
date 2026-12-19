@@ -5,9 +5,22 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const RECORD = {
-  id: 'exp-1', organization: 'Acme', position: 'Engineer', employmentType: 'EMPLOYMENT', location: 'Accra', description: null,
-  responsibilities: ['Build things', 'Fix things'], achievements: [], technologies: ['TypeScript'], startDate: '2025-01-01', endDate: null,
-  current: true, displayOrder: 0, published: true, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+  id: 'exp-1',
+  organization: 'Acme',
+  position: 'Engineer',
+  employmentType: 'EMPLOYMENT',
+  location: 'Accra',
+  description: null,
+  responsibilities: ['Build things', 'Fix things'],
+  achievements: [],
+  technologies: ['TypeScript'],
+  startDate: '2025-01-01',
+  endDate: null,
+  current: true,
+  displayOrder: 0,
+  published: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 /** In-memory /admin/experience backend recording each write. */
@@ -70,8 +83,16 @@ describe('admin experience management', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Add experience' }));
     expect((await screen.findByRole('status')).textContent).toBe('Added “Intern”.');
     expect(writes[0]!.body).toMatchObject({
-      position: 'Intern', organization: 'Netco', employmentType: 'INTERNSHIP', startDate: '2024-09-01', endDate: '2024-11-30',
-      current: false, responsibilities: ['Configure VLANs', 'Monitor alerts'], location: null, displayOrder: 0, published: true,
+      position: 'Intern',
+      organization: 'Netco',
+      employmentType: 'INTERNSHIP',
+      startDate: '2024-09-01',
+      endDate: '2024-11-30',
+      current: false,
+      responsibilities: ['Configure VLANs', 'Monitor alerts'],
+      location: null,
+      displayOrder: 0,
+      published: true,
     });
     expect(await screen.findByRole('heading', { level: 2, name: 'Intern' })).toBeTruthy();
   });
@@ -108,7 +129,18 @@ describe('admin experience management', () => {
     stubApi({
       '/admin/experience': (_url, init) =>
         init?.method === 'POST'
-          ? { status: 400, body: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid', details: [{ field: 'organization', message: 'Organization is not allowed.' }], requestId: 'r' } } }
+          ? {
+              status: 400,
+              body: {
+                success: false,
+                error: {
+                  code: 'VALIDATION_ERROR',
+                  message: 'Invalid',
+                  details: [{ field: 'organization', message: 'Organization is not allowed.' }],
+                  requestId: 'r',
+                },
+              },
+            }
           : { status: 200, data: { items: [] } },
     });
     renderRoute('/admin/experience', { session: fakeSession() });

@@ -21,10 +21,7 @@ describe('create project', () => {
   it('creates the project, returns to the refreshed list and confirms', async () => {
     const created = { id: 'new-id', title: 'RegiPay', published: false };
     const spy = stubApi({
-      '/admin/projects': (_url, init) =>
-        init?.method === 'POST'
-          ? { status: 201, data: created }
-          : { status: 200, data: { items: [] } },
+      '/admin/projects': (_url, init) => (init?.method === 'POST' ? { status: 201, data: created } : { status: 200, data: { items: [] } }),
     });
     const { router } = renderRoute('/admin/projects', { session: fakeSession() });
     await screen.findByText('No projects yet');
@@ -68,7 +65,10 @@ describe('create project', () => {
         await new Promise<void>((resolve) => (release = resolve));
         return new Response(JSON.stringify({ success: true, data: { id: 'x', title: 'RegiPay', published: true } }), { status: 201 });
       }
-      if (path === '/api/v1/admin/me') return new Response(JSON.stringify({ success: true, data: { id: 'a', email: 'admin@example.com', role: 'ADMIN', active: true } }), { status: 200 });
+      if (path === '/api/v1/admin/me')
+        return new Response(JSON.stringify({ success: true, data: { id: 'a', email: 'admin@example.com', role: 'ADMIN', active: true } }), {
+          status: 200,
+        });
       return new Response(JSON.stringify({ success: true, data: { items: [] } }), { status: 200 });
     });
     renderRoute('/admin/projects/new', { session: fakeSession() });

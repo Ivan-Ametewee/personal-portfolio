@@ -122,8 +122,24 @@ async function main() {
   }
 
   const experiences = [
-    { id: EXPERIENCE_IDS[0]!, organization: '[DEV] Example Company', position: 'Example Engineer', employmentType: 'EMPLOYMENT' as const, startDate: new Date('2025-11-01'), endDate: null, currentlyWorking: true },
-    { id: EXPERIENCE_IDS[1]!, organization: '[DEV] Example Networks Ltd', position: 'Example Intern', employmentType: 'INTERNSHIP' as const, startDate: new Date('2024-09-01'), endDate: new Date('2024-11-30'), currentlyWorking: false },
+    {
+      id: EXPERIENCE_IDS[0]!,
+      organization: '[DEV] Example Company',
+      position: 'Example Engineer',
+      employmentType: 'EMPLOYMENT' as const,
+      startDate: new Date('2025-11-01'),
+      endDate: null,
+      currentlyWorking: true,
+    },
+    {
+      id: EXPERIENCE_IDS[1]!,
+      organization: '[DEV] Example Networks Ltd',
+      position: 'Example Intern',
+      employmentType: 'INTERNSHIP' as const,
+      startDate: new Date('2024-09-01'),
+      endDate: new Date('2024-11-30'),
+      currentlyWorking: false,
+    },
   ];
   for (const [i, e] of experiences.entries()) {
     const data = { ...e, profileId: PROFILE_ID, displayOrder: i, responsibilities: ['Synthetic responsibility.'], location: 'Example City' };

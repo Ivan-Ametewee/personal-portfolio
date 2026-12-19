@@ -14,7 +14,15 @@ const FIXTURES: DemoDefinition[] = [
 vi.mock('@/features/demos/demo-registry', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/demos/demo-registry')>();
   const list: DemoDefinition[] = [
-    { slug: 'linked', name: 'Linked', description: 'd', projectSlug: 'diagnostics-dashboard', simulationLabel: 's', availability: 'available', load: async () => ({ default: () => null }) },
+    {
+      slug: 'linked',
+      name: 'Linked',
+      description: 'd',
+      projectSlug: 'diagnostics-dashboard',
+      simulationLabel: 's',
+      availability: 'available',
+      load: async () => ({ default: () => null }),
+    },
   ];
   return { ...actual, ...actual.createDemoLookup(list) };
 });
@@ -57,9 +65,27 @@ describe('project page demo link', () => {
   it('links to the available demo registered for the project', async () => {
     const { coverImage: _c, technologies: _t, ...summary } = PROJECT_SUMMARY;
     const detail = {
-      ...summary, status: 'COMPLETED', projectType: 'PERSONAL', lessonsLearned: [], startDate: null, endDate: null, overview: 'Overview.', problemStatement: null, objectives: [], solution: null,
-      contribution: null, architecture: null, implementationDetails: null, challenges: [], technologies: [], features: [], media: [],
-      demo: null, repositoryUrl: null, liveUrl: null, publishedAt: '2026-01-01T00:00:00.000Z',
+      ...summary,
+      status: 'COMPLETED',
+      projectType: 'PERSONAL',
+      lessonsLearned: [],
+      startDate: null,
+      endDate: null,
+      overview: 'Overview.',
+      problemStatement: null,
+      objectives: [],
+      solution: null,
+      contribution: null,
+      architecture: null,
+      implementationDetails: null,
+      challenges: [],
+      technologies: [],
+      features: [],
+      media: [],
+      demo: null,
+      repositoryUrl: null,
+      liveUrl: null,
+      publishedAt: '2026-01-01T00:00:00.000Z',
     };
     stubApi({ [`/projects/${PROJECT_SUMMARY.slug}`]: { status: 200, data: detail } });
     renderRoute(`/projects/${PROJECT_SUMMARY.slug}`);

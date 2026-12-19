@@ -15,9 +15,7 @@ export function ContactCallToAction() {
           <h2 id="contact-cta-heading" className="text-3xl font-semibold">
             Get in touch
           </h2>
-          <p className="mt-3 text-muted-foreground">
-            Have a role, a project or a question in mind? Send a message and I will reply by email.
-          </p>
+          <p className="mt-3 text-muted-foreground">Have a role, a project or a question in mind? Send a message and I will reply by email.</p>
           <Button asChild size="lg" className="mt-6">
             <Link to="/contact">Send a message</Link>
           </Button>

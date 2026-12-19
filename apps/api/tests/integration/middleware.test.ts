@@ -12,10 +12,7 @@ describe('CORS', () => {
   });
 
   it('answers preflight for the configured origin', async () => {
-    const res = await request(app)
-      .options('/api/v1/health')
-      .set('Origin', FRONTEND)
-      .set('Access-Control-Request-Method', 'GET');
+    const res = await request(app).options('/api/v1/health').set('Origin', FRONTEND).set('Access-Control-Request-Method', 'GET');
     expect(res.status).toBe(204);
     expect(res.headers['access-control-allow-origin']).toBe(FRONTEND);
   });

@@ -5,13 +5,34 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const media = (o: object) => ({
-  id: 'md-1', bucket: 'portfolio-media', objectPath: 'images/a.png', url: 'https://storage.example.com/images/a.png', fileName: 'dashboard.png',
-  mimeType: 'image/png', fileSize: 245_760, mediaType: 'IMAGE', visibility: 'PUBLIC', altText: 'Monitoring dashboard showing uptime',
-  caption: 'Grafana overview', projectId: null, displayOrder: 0, createdAt: '2026-12-02T09:00:00.000Z', ...o,
+  id: 'md-1',
+  bucket: 'portfolio-media',
+  objectPath: 'images/a.png',
+  url: 'https://storage.example.com/images/a.png',
+  fileName: 'dashboard.png',
+  mimeType: 'image/png',
+  fileSize: 245_760,
+  mediaType: 'IMAGE',
+  visibility: 'PUBLIC',
+  altText: 'Monitoring dashboard showing uptime',
+  caption: 'Grafana overview',
+  projectId: null,
+  displayOrder: 0,
+  createdAt: '2026-12-02T09:00:00.000Z',
+  ...o,
 });
 const ITEMS = [
   media({}),
-  media({ id: 'md-2', fileName: 'cv.pdf', mimeType: 'application/pdf', mediaType: 'DOCUMENT', fileSize: 1_572_864, altText: null, caption: null, url: 'https://storage.example.com/docs/cv.pdf' }),
+  media({
+    id: 'md-2',
+    fileName: 'cv.pdf',
+    mimeType: 'application/pdf',
+    mediaType: 'DOCUMENT',
+    fileSize: 1_572_864,
+    altText: null,
+    caption: null,
+    url: 'https://storage.example.com/docs/cv.pdf',
+  }),
   media({ id: 'md-3', fileName: 'no-alt.webp', mimeType: 'image/webp', altText: null, caption: null }),
   media({ id: 'md-4', fileName: 'evil.png', url: 'javascript:alert(1)' }),
 ];

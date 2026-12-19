@@ -2,7 +2,15 @@
 
 export type TxType = 'sale' | 'credit_sale' | 'repayment' | 'expense' | 'stock' | 'withdrawal';
 export type Account = 'cash' | 'momo';
-export type Transaction = { id: string; date: string; type: TxType; account: Account | null; amount: number; description: string; customer: string | null };
+export type Transaction = {
+  id: string;
+  date: string;
+  type: TxType;
+  account: Account | null;
+  amount: number;
+  description: string;
+  customer: string | null;
+};
 
 export const BUSINESS_NAME = 'Ama’s Provisions (sample shop)';
 export const OPENING = { cash: 500, momo: 300 } as const;
@@ -19,15 +27,55 @@ export const TX_LABELS: Record<TxType, string> = {
 export const ACCOUNT_LABELS: Record<Account, string> = { cash: 'Cash', momo: 'Mobile Money' };
 
 export const SEED_LEDGER: Transaction[] = [
-  { id: 'T-01', date: '2027-03-08', type: 'sale', account: 'cash', amount: 650, description: 'Rice and cooking oil, walk-in customers', customer: null },
+  {
+    id: 'T-01',
+    date: '2027-03-08',
+    type: 'sale',
+    account: 'cash',
+    amount: 650,
+    description: 'Rice and cooking oil, walk-in customers',
+    customer: null,
+  },
   { id: 'T-02', date: '2027-03-08', type: 'sale', account: 'momo', amount: 420, description: 'Provisions paid by Mobile Money', customer: null },
-  { id: 'T-03', date: '2027-03-09', type: 'credit_sale', account: null, amount: 380, description: 'Weekly supplies on credit', customer: 'Kofi’s Chop Bar' },
+  {
+    id: 'T-03',
+    date: '2027-03-09',
+    type: 'credit_sale',
+    account: null,
+    amount: 380,
+    description: 'Weekly supplies on credit',
+    customer: 'Kofi’s Chop Bar',
+  },
   { id: 'T-04', date: '2027-03-10', type: 'stock', account: 'cash', amount: 900, description: 'Restock from wholesaler', customer: null },
   { id: 'T-05', date: '2027-03-10', type: 'expense', account: 'momo', amount: 120, description: 'Shop electricity', customer: null },
-  { id: 'T-06', date: '2027-03-11', type: 'credit_sale', account: null, amount: 250, description: 'Soft drinks for an event, on credit', customer: 'Auntie Efe' },
+  {
+    id: 'T-06',
+    date: '2027-03-11',
+    type: 'credit_sale',
+    account: null,
+    amount: 250,
+    description: 'Soft drinks for an event, on credit',
+    customer: 'Auntie Efe',
+  },
   { id: 'T-07', date: '2027-03-12', type: 'sale', account: 'cash', amount: 700, description: 'Weekend shoppers', customer: null },
-  { id: 'T-08', date: '2027-03-13', type: 'repayment', account: 'cash', amount: 100, description: 'Part payment on credit', customer: 'Kofi’s Chop Bar' },
-  { id: 'T-09', date: '2027-03-13', type: 'withdrawal', account: 'momo', amount: 200, description: 'School fees, taken from the business', customer: null },
+  {
+    id: 'T-08',
+    date: '2027-03-13',
+    type: 'repayment',
+    account: 'cash',
+    amount: 100,
+    description: 'Part payment on credit',
+    customer: 'Kofi’s Chop Bar',
+  },
+  {
+    id: 'T-09',
+    date: '2027-03-13',
+    type: 'withdrawal',
+    account: 'momo',
+    amount: 200,
+    description: 'School fees, taken from the business',
+    customer: null,
+  },
   { id: 'T-10', date: '2027-03-14', type: 'expense', account: 'cash', amount: 80, description: 'Transport to the market', customer: null },
 ];
 
@@ -42,7 +90,8 @@ const ofType = (ledger: Transaction[], ...types: TxType[]) => ledger.filter((tx)
 const signed = (tx: Transaction) => (tx.type === 'sale' || tx.type === 'repayment' ? tx.amount : tx.type === 'credit_sale' ? 0 : -tx.amount);
 
 export function summarize(ledger: Transaction[]) {
-  const balance = (account: Account) => OPENING[account] + sum(ledger.filter((tx) => tx.account === account).map((tx) => ({ ...tx, amount: signed(tx) })));
+  const balance = (account: Account) =>
+    OPENING[account] + sum(ledger.filter((tx) => tx.account === account).map((tx) => ({ ...tx, amount: signed(tx) })));
   const receivables = new Map<string, number>();
   for (const tx of ledger) {
     if (!tx.customer) continue;
@@ -86,17 +135,25 @@ export function answer(id: QuestionId, ledger: Transaction[]): Answer {
       return {
         headline: `Sales of ${cedis(s.sales)} did not all arrive as money, and ${cedis(sum(stock) + sum(expenses) + sum(withdrawals))} went out. You hold ${cedis(s.cash + s.momo)} now, up from ${cedis(s.opening)}.`,
         facts: [
-          { text: `${cedis(sum(credit))} of sales were on credit, and customers have repaid ${cedis(sum(repaid))}, so ${cedis(owed)} is still owed to you.`, refs: ids([...credit, ...repaid]) },
+          {
+            text: `${cedis(sum(credit))} of sales were on credit, and customers have repaid ${cedis(sum(repaid))}, so ${cedis(owed)} is still owed to you.`,
+            refs: ids([...credit, ...repaid]),
+          },
           { text: `Restocking cost ${cedis(sum(stock))}.`, refs: ids(stock) },
           { text: `Running costs came to ${cedis(sum(expenses))}.`, refs: ids(expenses) },
-          { text: `${cedis(sum(withdrawals))} was taken out for personal use. That is money leaving the business, not a business expense.`, refs: ids(withdrawals) },
+          {
+            text: `${cedis(sum(withdrawals))} was taken out for personal use. That is money leaving the business, not a business expense.`,
+            refs: ids(withdrawals),
+          },
         ].filter((fact) => fact.refs.length > 0),
         estimates: [],
         limits: null,
       };
     case 'who-owes':
       return {
-        headline: s.receivables.length ? `${s.receivables.length} customer${s.receivables.length === 1 ? ' owes' : 's owe'} you ${cedis(owed)} in total.` : 'No customer owes you money.',
+        headline: s.receivables.length
+          ? `${s.receivables.length} customer${s.receivables.length === 1 ? ' owes' : 's owe'} you ${cedis(owed)} in total.`
+          : 'No customer owes you money.',
         facts: s.receivables.map((r) => ({
           text: `${r.customer} owes ${cedis(r.owed)}.`,
           refs: ids(ledger.filter((tx) => tx.customer === r.customer)),
@@ -118,11 +175,14 @@ export function answer(id: QuestionId, ledger: Transaction[]): Answer {
       const net = s.cash + s.momo - s.opening;
       return {
         headline: `If next week matches this one, you might have about ${cedis(s.cash + s.momo + net)}.`,
-        facts: [{ text: `This week your cash and Mobile Money together changed by ${cedis(net)}.`, refs: ids(ledger.filter((tx) => tx.account !== null)) }],
+        facts: [
+          { text: `This week your cash and Mobile Money together changed by ${cedis(net)}.`, refs: ids(ledger.filter((tx) => tx.account !== null)) },
+        ],
         estimates: [
           {
             text: `About ${cedis(s.cash + s.momo + net)} at the end of next week.`,
-            basis: 'Assumes sales, spending and withdrawals repeat exactly. Restocking and repayments vary from week to week, so treat this as a rough guide.',
+            basis:
+              'Assumes sales, spending and withdrawals repeat exactly. Restocking and repayments vary from week to week, so treat this as a rough guide.',
           },
         ],
         limits: 'One week of records is not enough for a reliable forecast.',

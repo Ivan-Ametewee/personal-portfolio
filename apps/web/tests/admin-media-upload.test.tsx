@@ -5,10 +5,32 @@ import { fakeSession } from './helpers/fake-auth';
 import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
-const PROJECT = { id: 'p-1', title: 'Network monitor', slug: 'network-monitor', status: 'COMPLETED', published: true, featured: false, category: null, updatedAt: '2026-01-01T00:00:00.000Z' };
+const PROJECT = {
+  id: 'p-1',
+  title: 'Network monitor',
+  slug: 'network-monitor',
+  status: 'COMPLETED',
+  published: true,
+  featured: false,
+  category: null,
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
 const uploaded = (o: object) => ({
-  id: 'md-new', bucket: 'b', objectPath: 'images/x.png', url: 'https://storage.example.com/images/x.png', fileName: 'diagram.png', mimeType: 'image/png',
-  fileSize: 4, mediaType: 'IMAGE', visibility: 'PUBLIC', altText: null, caption: null, projectId: null, displayOrder: 0, createdAt: '2026-12-03T09:00:00.000Z', ...o,
+  id: 'md-new',
+  bucket: 'b',
+  objectPath: 'images/x.png',
+  url: 'https://storage.example.com/images/x.png',
+  fileName: 'diagram.png',
+  mimeType: 'image/png',
+  fileSize: 4,
+  mediaType: 'IMAGE',
+  visibility: 'PUBLIC',
+  altText: null,
+  caption: null,
+  projectId: null,
+  displayOrder: 0,
+  createdAt: '2026-12-03T09:00:00.000Z',
+  ...o,
 });
 
 /** In-memory media backend recording each upload's form fields. */
@@ -145,7 +167,18 @@ describe('media upload', () => {
   });
 
   it('shows the API alt text error on the field', async () => {
-    stubBackend({ status: 400, body: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid', details: [{ field: 'altText', message: 'Must be at most 300 characters.' }], requestId: 'r' } } });
+    stubBackend({
+      status: 400,
+      body: {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid',
+          details: [{ field: 'altText', message: 'Must be at most 300 characters.' }],
+          requestId: 'r',
+        },
+      },
+    });
     renderRoute('/admin/media', { session: fakeSession() });
     await screen.findByText('No media yet');
     choose(png());
@@ -157,7 +190,13 @@ describe('media upload', () => {
   });
 
   it('explains a server rejection', async () => {
-    stubBackend({ status: 415, body: { success: false, error: { code: 'INVALID_FILE_TYPE', message: 'Unsupported file type. Upload a JPEG, PNG, WebP or PDF file.', requestId: 'r' } } });
+    stubBackend({
+      status: 415,
+      body: {
+        success: false,
+        error: { code: 'INVALID_FILE_TYPE', message: 'Unsupported file type. Upload a JPEG, PNG, WebP or PDF file.', requestId: 'r' },
+      },
+    });
     renderRoute('/admin/media', { session: fakeSession() });
     await screen.findByText('No media yet');
     choose(png());

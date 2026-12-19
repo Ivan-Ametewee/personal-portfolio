@@ -5,9 +5,18 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const RECORD = {
-  id: 'edu-1', institution: 'University of Ghana', qualification: 'BSc Computer Engineering', specialization: null, grade: 'First Class',
-  startDate: '2021-09-01', endDate: '2025-07-31', description: null, displayOrder: 0, published: true,
-  createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+  id: 'edu-1',
+  institution: 'University of Ghana',
+  qualification: 'BSc Computer Engineering',
+  specialization: null,
+  grade: 'First Class',
+  startDate: '2021-09-01',
+  endDate: '2025-07-31',
+  description: null,
+  displayOrder: 0,
+  published: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 function stubBackend() {
@@ -70,8 +79,15 @@ describe('admin education management', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Add education' }));
     expect((await screen.findByRole('status')).textContent).toBe('Added “WASSCE”.');
     expect(writes[0]!.body).toEqual({
-      institution: 'Accra Academy', qualification: 'WASSCE', specialization: null, grade: null, description: null,
-      startDate: '2020-01-01', endDate: '2020-06-30', published: true, displayOrder: 0,
+      institution: 'Accra Academy',
+      qualification: 'WASSCE',
+      specialization: null,
+      grade: null,
+      description: null,
+      startDate: '2020-01-01',
+      endDate: '2020-06-30',
+      published: true,
+      displayOrder: 0,
     });
   });
 

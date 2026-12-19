@@ -8,7 +8,11 @@ describe('paginationQuerySchema', () => {
     expect(paginationQuerySchema.parse({})).toEqual({ limit: 20 });
   });
 
-  it.each([['1', 1], ['100', 100], ['35', 35]])('accepts limit=%s', (raw, expected) => {
+  it.each([
+    ['1', 1],
+    ['100', 100],
+    ['35', 35],
+  ])('accepts limit=%s', (raw, expected) => {
     expect(paginationQuerySchema.parse({ limit: raw }).limit).toBe(expected);
   });
 

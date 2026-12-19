@@ -2,13 +2,7 @@ import { AppError } from '../../common/errors/app-error.js';
 import { withDatabaseErrors } from '../../common/errors/database-error.js';
 import { decodeCursor, toPage } from '../../common/pagination/cursor.js';
 import type { Collection } from '../../common/responses/api-response.js';
-import {
-  type MediaUrlResolver,
-  type ProjectDetailDto,
-  type ProjectSummaryDto,
-  toProjectDetailDto,
-  toProjectSummaryDto,
-} from './projects.mapper.js';
+import { type MediaUrlResolver, type ProjectDetailDto, type ProjectSummaryDto, toProjectDetailDto, toProjectSummaryDto } from './projects.mapper.js';
 import type { ProjectRepository } from './projects.repository.js';
 import { type ListProjectsQuery, projectCursorSchema } from './projects.schema.js';
 

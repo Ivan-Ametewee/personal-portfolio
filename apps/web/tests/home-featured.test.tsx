@@ -28,7 +28,12 @@ describe('homepage featured projects', () => {
   });
 
   it('shows the cover image with its alt text when there is one', async () => {
-    stubApi({ '/projects/featured': { status: 200, data: { items: [{ ...PROJECT_SUMMARY, coverImage: { url: 'https://cdn.test/a.webp', altText: 'Dashboard screenshot' } }] } } });
+    stubApi({
+      '/projects/featured': {
+        status: 200,
+        data: { items: [{ ...PROJECT_SUMMARY, coverImage: { url: 'https://cdn.test/a.webp', altText: 'Dashboard screenshot' } }] },
+      },
+    });
     renderRoute('/');
     const img = await within(section()).findByRole('img', { name: 'Dashboard screenshot' });
     expect(img.getAttribute('loading')).toBe('lazy');

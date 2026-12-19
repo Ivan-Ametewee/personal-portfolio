@@ -5,8 +5,15 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const MESSAGE = {
-  id: 'm-1', fullName: 'Ama Mensah', email: 'ama@example.com', subject: 'Internship opportunity', message: 'Hello',
-  status: 'UNREAD', source: null, createdAt: '2026-12-01T10:30:00.000Z', updatedAt: '2026-12-01T10:30:00.000Z',
+  id: 'm-1',
+  fullName: 'Ama Mensah',
+  email: 'ama@example.com',
+  subject: 'Internship opportunity',
+  message: 'Hello',
+  status: 'UNREAD',
+  source: null,
+  createdAt: '2026-12-01T10:30:00.000Z',
+  updatedAt: '2026-12-01T10:30:00.000Z',
 };
 
 /** In-memory message backend; `fail` makes every PATCH return a server error. */
@@ -60,7 +67,9 @@ describe('message status controls', () => {
     fireEvent.click((await controls()).getByRole('button', { name: 'Mark as replied' }));
     await screen.findByRole('status');
     fireEvent.click(screen.getByRole('link', { name: 'Back to messages' }));
-    await waitFor(() => expect(within(screen.getByRole('link', { name: 'Internship opportunity' }).closest('li')!).getByText('Replied')).toBeTruthy());
+    await waitFor(() =>
+      expect(within(screen.getByRole('link', { name: 'Internship opportunity' }).closest('li')!).getByText('Replied')).toBeTruthy(),
+    );
   });
 
   it('keeps the status and explains when the change fails', async () => {

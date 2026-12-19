@@ -49,10 +49,7 @@ describe('errorHandler', () => {
   });
 
   it('maps malformed JSON to a 400 validation error', async () => {
-    const res = await request(appThrowing(null))
-      .post('/boom')
-      .set('Content-Type', 'application/json')
-      .send('{"bad"');
+    const res = await request(appThrowing(null)).post('/boom').set('Content-Type', 'application/json').send('{"bad"');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });

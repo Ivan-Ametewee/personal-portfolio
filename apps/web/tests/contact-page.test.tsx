@@ -40,7 +40,12 @@ describe('contact page', () => {
     expect(within(status).getByRole('heading', { name: 'Message sent' })).toBeTruthy();
     expect(document.activeElement).toBe(status);
     const [[, init]] = contactCalls(spy) as [[unknown, RequestInit]];
-    expect(JSON.parse(String(init.body))).toEqual({ fullName: 'Ada Lovelace', email: 'ada@example.com', subject: 'Hello', message: 'I enjoyed your projects.' });
+    expect(JSON.parse(String(init.body))).toEqual({
+      fullName: 'Ada Lovelace',
+      email: 'ada@example.com',
+      subject: 'Hello',
+      message: 'I enjoyed your projects.',
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Send another message' }));
     expect(field('Name').value).toBe('');
@@ -71,7 +76,12 @@ describe('contact page', () => {
         status: 400,
         body: {
           success: false,
-          error: { code: 'VALIDATION_ERROR', message: 'The request contains invalid fields.', details: [{ field: 'email', message: 'Email domain is not accepted.' }], requestId: 'r1' },
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'The request contains invalid fields.',
+            details: [{ field: 'email', message: 'Email domain is not accepted.' }],
+            requestId: 'r1',
+          },
         },
       },
     });

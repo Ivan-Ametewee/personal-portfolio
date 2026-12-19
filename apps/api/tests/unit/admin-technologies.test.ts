@@ -6,7 +6,17 @@ import { createAdminTechnologyService } from '../../src/modules/admin-technologi
 
 const ID = 'b0000000-0000-4000-8000-000000000001';
 const now = new Date('2026-01-01T00:00:00Z');
-const row = { id: ID, name: 'React', slug: 'react', category: 'FRONTEND' as const, iconUrl: null, websiteUrl: null, createdAt: now, updatedAt: now, _count: { projects: 2 } };
+const row = {
+  id: ID,
+  name: 'React',
+  slug: 'react',
+  category: 'FRONTEND' as const,
+  iconUrl: null,
+  websiteUrl: null,
+  createdAt: now,
+  updatedAt: now,
+  _count: { projects: 2 },
+};
 const prismaError = (code: string) => new Prisma.PrismaClientKnownRequestError('x', { code, clientVersion: 'test' });
 
 function setup(overrides: Partial<AdminTechnologyRepository> = {}) {
@@ -39,7 +49,9 @@ describe('admin technology service', () => {
   it('rejects duplicate names or slugs with 409', async () => {
     const { service } = setup({ create: async () => Promise.reject(prismaError('P2002')) });
     await expect(service.create({ name: 'React', slug: 'react', category: 'FRONTEND' })).rejects.toMatchObject({ statusCode: 409 });
-    await expect(setup({ update: async () => Promise.reject(prismaError('P2002')) }).service.update(ID, { slug: 'vue' })).rejects.toMatchObject({ statusCode: 409 });
+    await expect(setup({ update: async () => Promise.reject(prismaError('P2002')) }).service.update(ID, { slug: 'vue' })).rejects.toMatchObject({
+      statusCode: 409,
+    });
   });
 
   it('refuses to delete a technology still used by projects', async () => {
@@ -53,6 +65,8 @@ describe('admin technology service', () => {
     await service.delete(ID);
     expect(repository.delete).toHaveBeenCalledWith(ID);
     await expect(setup({ countProjectLinks: async () => null }).service.delete(ID)).rejects.toMatchObject({ statusCode: 404 });
-    await expect(setup({ update: async () => Promise.reject(prismaError('P2025')) }).service.update(ID, { name: 'X' })).rejects.toMatchObject({ statusCode: 404 });
+    await expect(setup({ update: async () => Promise.reject(prismaError('P2025')) }).service.update(ID, { name: 'X' })).rejects.toMatchObject({
+      statusCode: 404,
+    });
   });
 });

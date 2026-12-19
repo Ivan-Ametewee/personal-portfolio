@@ -37,7 +37,10 @@ describe('POST /api/v1/admin/projects', () => {
 
   it('returns 400 with field details for invalid input', async () => {
     const { app, adminProjects } = setup();
-    const res = await request(app).post('/api/v1/admin/projects').set(asAdmin).send({ ...body, slug: 'Bad Slug', title: '' });
+    const res = await request(app)
+      .post('/api/v1/admin/projects')
+      .set(asAdmin)
+      .send({ ...body, slug: 'Bad Slug', title: '' });
     expect(res.status).toBe(400);
     expect(res.body.error.details.map((d: { field: string }) => d.field).sort()).toEqual(['slug', 'title']);
     expect(adminProjects.create).not.toHaveBeenCalled();

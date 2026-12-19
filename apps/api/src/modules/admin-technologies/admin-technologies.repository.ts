@@ -17,8 +17,7 @@ export function createAdminTechnologyRepository(prisma?: Pick<PrismaClient, 'tec
   const db = () => prisma ?? getPrisma();
   return {
     findAll: () => db().technology.findMany({ include, orderBy: [{ name: 'asc' }, { id: 'asc' }] }),
-    countProjectLinks: async (id) =>
-      (await db().technology.findUnique({ where: { id }, include }))?._count.projects ?? null,
+    countProjectLinks: async (id) => (await db().technology.findUnique({ where: { id }, include }))?._count.projects ?? null,
     create: (data) => db().technology.create({ data, include }),
     update: (id, data) => db().technology.update({ where: { id }, data, include }),
     delete: async (id) => {

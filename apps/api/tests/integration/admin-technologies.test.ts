@@ -29,7 +29,10 @@ describe('admin technologies CRUD', () => {
 
   it('validates input before calling the service', async () => {
     const { app, adminTechnologies } = setup();
-    const res = await request(app).post('/api/v1/admin/technologies').set(asAdmin).send({ ...body, slug: 'Vue JS' });
+    const res = await request(app)
+      .post('/api/v1/admin/technologies')
+      .set(asAdmin)
+      .send({ ...body, slug: 'Vue JS' });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].field).toBe('slug');
     expect(adminTechnologies.create).not.toHaveBeenCalled();

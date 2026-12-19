@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  buildPublishedWhere,
-  createProjectRepository,
-  PUBLIC_PROJECT_WHERE,
-} from '../../src/modules/projects/projects.repository.js';
+import { buildPublishedWhere, createProjectRepository, PUBLIC_PROJECT_WHERE } from '../../src/modules/projects/projects.repository.js';
 
 function fakePrisma() {
   const findMany = vi.fn().mockResolvedValue([]);
@@ -26,10 +22,7 @@ describe('buildPublishedWhere', () => {
       { status: 'COMPLETED' },
       { technologies: { some: { technology: { slug: 'react' } } } },
       {
-        OR: [
-          { title: { contains: 'auto', mode: 'insensitive' } },
-          { shortDescription: { contains: 'auto', mode: 'insensitive' } },
-        ],
+        OR: [{ title: { contains: 'auto', mode: 'insensitive' } }, { shortDescription: { contains: 'auto', mode: 'insensitive' } }],
       },
     ]);
   });

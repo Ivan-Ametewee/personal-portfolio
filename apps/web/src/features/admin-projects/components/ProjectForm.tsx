@@ -80,7 +80,12 @@ export function ProjectForm({ mode, defaultValues, onSubmit, submitLabel }: Prop
       {(control) => <Input {...control} {...form.register(name)} {...props} />}
     </FormField>
   );
-  const area = (name: 'shortDescription' | 'overview' | 'problemStatement' | 'solution' | 'contribution', label: string, rows: number, hint?: string) => (
+  const area = (
+    name: 'shortDescription' | 'overview' | 'problemStatement' | 'solution' | 'contribution',
+    label: string,
+    rows: number,
+    hint?: string,
+  ) => (
     <FormField label={label} error={errors[name]?.message} hint={hint}>
       {(control) => <Textarea {...control} {...form.register(name)} rows={rows} />}
     </FormField>

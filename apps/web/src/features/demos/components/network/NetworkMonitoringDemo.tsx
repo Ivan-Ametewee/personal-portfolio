@@ -10,7 +10,12 @@ import { type Alert, useNetworkMonitoring } from '../../hooks/use-network';
 const STATUS_LABELS: Record<DetectedStatus, string> = { up: 'Up', down: 'Down', unreachable: 'Unreachable' };
 const STATUS_DOT: Record<DetectedStatus, string> = { up: 'bg-primary', down: 'bg-destructive', unreachable: 'bg-muted-foreground' };
 const ALERT_LABELS: Record<Alert['severity'], string> = { critical: 'Critical', warning: 'Warning', recovery: 'Recovered', info: 'Info' };
-const ALERT_STYLES: Record<Alert['severity'], string> = { critical: 'text-destructive', warning: 'text-foreground', recovery: 'text-primary', info: 'text-muted-foreground' };
+const ALERT_STYLES: Record<Alert['severity'], string> = {
+  critical: 'text-destructive',
+  warning: 'text-foreground',
+  recovery: 'text-primary',
+  info: 'text-muted-foreground',
+};
 
 function Panel({ id, title, children, className }: { id: string; title: string; children: ReactNode; className?: string }) {
   return (
@@ -66,7 +71,10 @@ function DeviceCard({ device, detected, failed, poll, spike }: { device: Device 
             </span>
           </div>
           <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-muted">
-            <div className={cn('h-full rounded-full', share > UTILIZATION_THRESHOLD ? 'bg-destructive' : 'bg-primary')} style={{ width: `${Math.min(100, share * 100)}%` }} />
+            <div
+              className={cn('h-full rounded-full', share > UTILIZATION_THRESHOLD ? 'bg-destructive' : 'bg-primary')}
+              style={{ width: `${Math.min(100, share * 100)}%` }}
+            />
           </div>
         </div>
       ) : (
@@ -145,19 +153,30 @@ export default function NetworkMonitoringDemo() {
         <dl className="grid gap-4 text-sm md:grid-cols-2">
           <div>
             <dt className="font-medium">Polling</dt>
-            <dd className="text-muted-foreground">Tools like LibreNMS check each device on a schedule with ping and SNMP. A failure is only seen at the next poll, so detection takes up to one polling interval.</dd>
+            <dd className="text-muted-foreground">
+              Tools like LibreNMS check each device on a schedule with ping and SNMP. A failure is only seen at the next poll, so detection takes up
+              to one polling interval.
+            </dd>
           </div>
           <div>
             <dt className="font-medium">Dependencies</dt>
-            <dd className="text-muted-foreground">Devices behind a failed device cannot be checked. Marking them unreachable instead of down means one outage raises one alert, not a flood.</dd>
+            <dd className="text-muted-foreground">
+              Devices behind a failed device cannot be checked. Marking them unreachable instead of down means one outage raises one alert, not a
+              flood.
+            </dd>
           </div>
           <div>
             <dt className="font-medium">Thresholds</dt>
-            <dd className="text-muted-foreground">Interface counters show how busy each link is. Crossing {UTILIZATION_THRESHOLD * 100}% of capacity raises a warning before users notice slowness.</dd>
+            <dd className="text-muted-foreground">
+              Interface counters show how busy each link is. Crossing {UTILIZATION_THRESHOLD * 100}% of capacity raises a warning before users notice
+              slowness.
+            </dd>
           </div>
           <div>
             <dt className="font-medium">Recovery</dt>
-            <dd className="text-muted-foreground">When checks pass again, a recovery message closes the alert so the operations team knows the incident is over.</dd>
+            <dd className="text-muted-foreground">
+              When checks pass again, a recovery message closes the alert so the operations team knows the incident is over.
+            </dd>
           </div>
         </dl>
       </Panel>

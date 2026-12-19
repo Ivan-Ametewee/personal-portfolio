@@ -21,7 +21,15 @@ vi.mock('@/features/demos/demo-registry', async (importOriginal) => {
         return { default: () => <p>Sample simulation running</p> };
       },
     },
-    { slug: 'broken', name: 'Broken', description: 'Fails to load.', projectSlug: 'broken-project', simulationLabel: 'x', availability: 'available', load: () => Promise.reject(new Error('chunk failed')) },
+    {
+      slug: 'broken',
+      name: 'Broken',
+      description: 'Fails to load.',
+      projectSlug: 'broken-project',
+      simulationLabel: 'x',
+      availability: 'available',
+      load: () => Promise.reject(new Error('chunk failed')),
+    },
     {
       slug: 'crashing',
       name: 'Crashing',

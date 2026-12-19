@@ -12,7 +12,15 @@ import { type AdminSkill, emptySkillForm, toSkillFormValues } from '../skill-for
 
 type Editing = { kind: 'new' } | { kind: 'edit'; id: string } | null;
 
-function SaveForm({ skill, categories, onDone }: { skill?: AdminSkill; categories: { id: string; name: string }[]; onDone: (notice: string) => void }) {
+function SaveForm({
+  skill,
+  categories,
+  onDone,
+}: {
+  skill?: AdminSkill;
+  categories: { id: string; name: string }[];
+  onDone: (notice: string) => void;
+}) {
   const save = useSaveSkill(skill?.id);
   return (
     <SkillForm

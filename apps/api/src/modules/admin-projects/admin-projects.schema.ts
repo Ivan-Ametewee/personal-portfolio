@@ -66,10 +66,7 @@ const withRules = <T extends z.ZodType<Parameters<typeof projectRuleViolations>[
   });
 
 export const createProjectSchema = withRules(
-  z
-    .strictObject(projectFields)
-    .partial()
-    .required({ title: true, slug: true, shortDescription: true, overview: true }),
+  z.strictObject(projectFields).partial().required({ title: true, slug: true, shortDescription: true, overview: true }),
 );
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
@@ -78,13 +75,7 @@ export type CreateProjectInput = z.infer<typeof createProjectSchema>;
  * PATCH body: any subset of writable fields. Publication state is changed only through
  * the publish/unpublish endpoints, so `published` is rejected here.
  */
-export const updateProjectSchema = withRules(
-  z
-    .strictObject(projectFields)
-    .omit({ published: true })
-    .partial()
-    .refine(nonEmpty, NON_EMPTY_MESSAGE),
-);
+export const updateProjectSchema = withRules(z.strictObject(projectFields).omit({ published: true }).partial().refine(nonEmpty, NON_EMPTY_MESSAGE));
 
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 

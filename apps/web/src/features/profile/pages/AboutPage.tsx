@@ -42,9 +42,7 @@ function EducationSection() {
       </h2>
       <div className="mt-8">
         {education.isPending && <LoadingState label="Loading education…" />}
-        {education.isError && (
-          <ErrorState title="Education could not be loaded" error={education.error} onRetry={() => void education.refetch()} />
-        )}
+        {education.isError && <ErrorState title="Education could not be loaded" error={education.error} onRetry={() => void education.refetch()} />}
         {education.data?.length === 0 && <EmptyState title="No education records published yet" />}
         {education.data && education.data.length > 0 && <EducationList items={education.data} />}
       </div>

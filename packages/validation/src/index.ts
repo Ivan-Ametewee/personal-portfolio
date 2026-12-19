@@ -35,11 +35,7 @@ export const paginationQuerySchema = z.object({
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
 /** Email address, trimmed, at most 320 characters (database column length). */
-export const emailSchema = z
-  .string()
-  .trim()
-  .max(320, 'Email must be at most 320 characters.')
-  .pipe(z.email('A valid email address is required.'));
+export const emailSchema = z.string().trim().max(320, 'Email must be at most 320 characters.').pipe(z.email('A valid email address is required.'));
 
 /** Absolute http(s) URL, at most 2048 characters. */
 export const urlSchema = z

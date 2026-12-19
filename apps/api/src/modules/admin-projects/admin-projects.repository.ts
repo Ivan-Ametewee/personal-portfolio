@@ -27,8 +27,7 @@ type Relations = {
 export type ProjectUpdateData = Omit<Prisma.ProjectUncheckedUpdateInput, 'technologies' | 'features'> & Relations;
 
 const technologyLinks = (ids: string[]) => ids.map((technologyId, displayOrder) => ({ technologyId, displayOrder }));
-const orderedFeatures = (features: NonNullable<Relations['features']>) =>
-  features.map((f, i) => ({ ...f, displayOrder: f.displayOrder ?? i }));
+const orderedFeatures = (features: NonNullable<Relations['features']>) => features.map((f, i) => ({ ...f, displayOrder: f.displayOrder ?? i }));
 
 export interface AdminProjectRepository {
   categoryExists(id: string): Promise<boolean>;
@@ -45,14 +44,11 @@ export interface AdminProjectRepository {
   findMany(filters: AdminProjectFilters, limit: number, cursor?: ProjectCursor): Promise<AdminProjectListRecord[]>;
 }
 
-export function createAdminProjectRepository(
-  prisma?: Pick<PrismaClient, 'project' | 'projectCategory' | 'technology'>,
-): AdminProjectRepository {
+export function createAdminProjectRepository(prisma?: Pick<PrismaClient, 'project' | 'projectCategory' | 'technology'>): AdminProjectRepository {
   const db = () => prisma ?? getPrisma();
   return {
     categoryExists: async (id) => (await db().projectCategory.count({ where: { id } })) > 0,
-    findExistingTechnologyIds: async (ids) =>
-      (await db().technology.findMany({ where: { id: { in: ids } }, select: { id: true } })).map((t) => t.id),
+    findExistingTechnologyIds: async (ids) => (await db().technology.findMany({ where: { id: { in: ids } }, select: { id: true } })).map((t) => t.id),
     create: ({ technologyIds = [], features = [], ...scalars }) =>
       db().project.create({
         data: {

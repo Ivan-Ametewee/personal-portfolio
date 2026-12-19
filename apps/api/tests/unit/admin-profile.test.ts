@@ -51,9 +51,17 @@ describe('profile update schema', () => {
 describe('admin profile service', () => {
   it('returns the editable profile with column names and timestamps', async () => {
     expect(await setup().service.get()).toEqual({
-      id: ID, fullName: 'Jane Doe', headline: 'Engineer', biography: 'Bio', email: 'jane@example.com', location: 'Accra',
-      githubUrl: 'https://github.com/jane', linkedinUrl: null, websiteUrl: null,
-      createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z',
+      id: ID,
+      fullName: 'Jane Doe',
+      headline: 'Engineer',
+      biography: 'Bio',
+      email: 'jane@example.com',
+      location: 'Accra',
+      githubUrl: 'https://github.com/jane',
+      linkedinUrl: null,
+      websiteUrl: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
     });
   });
 

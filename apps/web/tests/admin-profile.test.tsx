@@ -5,9 +5,17 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const ADMIN_PROFILE = {
-  id: 'profile-1', fullName: 'Ada Example', headline: 'Software Developer', biography: 'I build practical software.', email: 'ada@example.com',
-  location: 'Accra, Ghana', githubUrl: 'https://github.com/ada', linkedinUrl: null, websiteUrl: null,
-  createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+  id: 'profile-1',
+  fullName: 'Ada Example',
+  headline: 'Software Developer',
+  biography: 'I build practical software.',
+  email: 'ada@example.com',
+  location: 'Accra, Ghana',
+  githubUrl: 'https://github.com/ada',
+  linkedinUrl: null,
+  websiteUrl: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 /** One stored profile behind both the admin and public endpoints, so saves show up publicly. */
@@ -26,8 +34,14 @@ function stubBackend() {
     '/profile': () => ({
       status: 200,
       data: {
-        id: stored.id, fullName: stored.fullName, headline: stored.headline, biography: stored.biography, location: stored.location, email: stored.email,
-        profileImage: null, socialLinks: { github: stored.githubUrl, linkedin: stored.linkedinUrl, website: stored.websiteUrl },
+        id: stored.id,
+        fullName: stored.fullName,
+        headline: stored.headline,
+        biography: stored.biography,
+        location: stored.location,
+        email: stored.email,
+        profileImage: null,
+        socialLinks: { github: stored.githubUrl, linkedin: stored.linkedinUrl, website: stored.websiteUrl },
       },
     }),
   });
@@ -42,7 +56,7 @@ describe('admin profile editor', () => {
   it('loads the current profile into the form', async () => {
     stubBackend();
     renderRoute('/admin/profile', { session: fakeSession() });
-    expect((await screen.findByLabelText('Full name') as HTMLInputElement).value).toBe('Ada Example');
+    expect(((await screen.findByLabelText('Full name')) as HTMLInputElement).value).toBe('Ada Example');
     expect(field('Headline').value).toBe('Software Developer');
     expect(field('Public email (optional)').value).toBe('ada@example.com');
     expect(field('GitHub URL (optional)').value).toBe('https://github.com/ada');
@@ -73,10 +87,18 @@ describe('admin profile editor', () => {
     save();
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('Saved the profile.');
-    expect(patches).toEqual([{
-      fullName: 'Ada Example', headline: 'Network Engineer | Software Developer', biography: 'I build practical software.', email: 'ada@example.com',
-      location: 'Accra, Ghana', githubUrl: null, linkedinUrl: 'https://linkedin.com/in/ada', websiteUrl: null,
-    }]);
+    expect(patches).toEqual([
+      {
+        fullName: 'Ada Example',
+        headline: 'Network Engineer | Software Developer',
+        biography: 'I build practical software.',
+        email: 'ada@example.com',
+        location: 'Accra, Ghana',
+        githubUrl: null,
+        linkedinUrl: 'https://linkedin.com/in/ada',
+        websiteUrl: null,
+      },
+    ]);
 
     fireEvent.click(screen.getByRole('link', { name: 'View the About page' }));
     await waitFor(() => expect(screen.getByText('Network Engineer | Software Developer')).toBeTruthy());
@@ -86,7 +108,18 @@ describe('admin profile editor', () => {
     stubApi({
       '/admin/profile': (_url, init) =>
         init?.method === 'PATCH'
-          ? { status: 400, body: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid', details: [{ field: 'headline', message: 'Must be at most 240 characters.' }], requestId: 'r' } } }
+          ? {
+              status: 400,
+              body: {
+                success: false,
+                error: {
+                  code: 'VALIDATION_ERROR',
+                  message: 'Invalid',
+                  details: [{ field: 'headline', message: 'Must be at most 240 characters.' }],
+                  requestId: 'r',
+                },
+              },
+            }
           : { status: 200, data: ADMIN_PROFILE },
     });
     renderRoute('/admin/profile', { session: fakeSession() });
@@ -97,7 +130,12 @@ describe('admin profile editor', () => {
   });
 
   it('explains when no profile exists yet', async () => {
-    stubApi({ '/admin/profile': { status: 404, body: { success: false, error: { code: 'NOT_FOUND', message: 'No profile has been configured.', requestId: 'r' } } } });
+    stubApi({
+      '/admin/profile': {
+        status: 404,
+        body: { success: false, error: { code: 'NOT_FOUND', message: 'No profile has been configured.', requestId: 'r' } },
+      },
+    });
     renderRoute('/admin/profile', { session: fakeSession() });
     expect(await screen.findByText('No profile has been set up yet')).toBeTruthy();
   });

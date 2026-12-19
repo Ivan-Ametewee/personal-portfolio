@@ -80,8 +80,7 @@ export function createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl }: A
       request<T>(path, { ...options, method: 'POST', body }),
     patch: <T>(path: string, body: unknown, options?: Omit<RequestOptions, 'method' | 'body'>) =>
       request<T>(path, { ...options, method: 'PATCH', body }),
-    delete: <T = void>(path: string, options?: Omit<RequestOptions, 'method' | 'body'>) =>
-      request<T>(path, { ...options, method: 'DELETE' }),
+    delete: <T = void>(path: string, options?: Omit<RequestOptions, 'method' | 'body'>) => request<T>(path, { ...options, method: 'DELETE' }),
     /** Called by the auth layer once a session exists; the token is read fresh for every request. */
     setAccessTokenProvider(provider: AccessTokenProvider | undefined) {
       tokenProvider = provider;

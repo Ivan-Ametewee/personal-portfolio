@@ -17,7 +17,11 @@ export const SOLUTION_AREAS: SolutionArea[] = [
     name: 'Enterprise servers and storage',
     summary: 'Computing and storage platforms that run business applications and keep their data available and protected.',
     requirements: ['Capacity for growing applications and data', 'High availability and backup', 'Room to scale without replacing everything'],
-    demonstration: ['How compute and storage fit together in a data centre', 'Availability and data protection features', 'Sizing considerations for different workloads'],
+    demonstration: [
+      'How compute and storage fit together in a data centre',
+      'Availability and data protection features',
+      'Sizing considerations for different workloads',
+    ],
   },
   {
     id: 'access-switching',
@@ -45,7 +49,11 @@ export const SOLUTION_AREAS: SolutionArea[] = [
     name: 'Infrastructure solutions',
     summary: 'Bringing computing, networking and collaboration together into an IT architecture that fits an organization’s needs.',
     requirements: ['A clear view of current infrastructure', 'A plan that matches budget and growth', 'Technologies that work well together'],
-    demonstration: ['Mapping requirements to solution components', 'Explaining how components connect', 'Supporting technical proposals and planning'],
+    demonstration: [
+      'Mapping requirements to solution components',
+      'Explaining how components connect',
+      'Supporting technical proposals and planning',
+    ],
   },
 ];
 

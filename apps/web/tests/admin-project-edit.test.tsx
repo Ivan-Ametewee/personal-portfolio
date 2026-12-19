@@ -85,7 +85,18 @@ describe('edit project', () => {
     stubApi({
       [path]: (_url, init) =>
         init?.method === 'PATCH'
-          ? { status: 400, body: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid', details: [{ field: 'liveUrl', message: 'Live URL is unreachable.' }], requestId: 'r' } } }
+          ? {
+              status: 400,
+              body: {
+                success: false,
+                error: {
+                  code: 'VALIDATION_ERROR',
+                  message: 'Invalid',
+                  details: [{ field: 'liveUrl', message: 'Live URL is unreachable.' }],
+                  requestId: 'r',
+                },
+              },
+            }
           : { status: 200, data: PROJECT },
     });
     const { router } = renderRoute(`${path}/edit`, { session: fakeSession() });

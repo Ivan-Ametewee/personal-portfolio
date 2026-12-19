@@ -2,9 +2,7 @@ import { z } from 'zod';
 import { paginationQuerySchema } from '../../common/pagination/cursor.js';
 import { ContactMessageStatus } from '../../generated/prisma/enums.js';
 
-export const listContactMessagesQuerySchema = paginationQuerySchema
-  .extend({ status: z.enum(ContactMessageStatus).optional() })
-  .strict();
+export const listContactMessagesQuerySchema = paginationQuerySchema.extend({ status: z.enum(ContactMessageStatus).optional() }).strict();
 
 export const updateContactMessageSchema = z.strictObject({ status: z.enum(ContactMessageStatus) });
 

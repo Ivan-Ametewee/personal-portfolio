@@ -11,10 +11,7 @@ const technologyFields = {
   websiteUrl: urlSchema.nullable(),
 };
 
-export const createTechnologySchema = z
-  .strictObject(technologyFields)
-  .partial()
-  .required({ name: true, slug: true, category: true });
+export const createTechnologySchema = z.strictObject(technologyFields).partial().required({ name: true, slug: true, category: true });
 export const updateTechnologySchema = z.strictObject(technologyFields).partial().refine(nonEmpty, NON_EMPTY_MESSAGE);
 
 export type CreateTechnologyInput = z.infer<typeof createTechnologySchema>;

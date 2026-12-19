@@ -19,10 +19,7 @@ export function storageError(cause: unknown): AppError {
   return new AppError(500, ErrorCode.STORAGE_ERROR, 'A storage error occurred.', undefined, { cause });
 }
 
-export function createMediaStorage(
-  getClient: () => Pick<SupabaseClient, 'storage'>,
-  config: { bucket: string; supabaseUrl: string },
-): MediaStorage {
+export function createMediaStorage(getClient: () => Pick<SupabaseClient, 'storage'>, config: { bucket: string; supabaseUrl: string }): MediaStorage {
   const toUrl = createPublicUrlResolver(config.supabaseUrl);
   const bucket = () => getClient().storage.from(config.bucket);
 

@@ -20,8 +20,14 @@ async function openDemo() {
 describe('ForeSight analyst (synthetic data)', () => {
   it('summarises the seed week from its records', () => {
     expect(summarize(SEED_LEDGER)).toEqual({
-      cash: 970, momo: 400, opening: 800, sales: 2400,
-      receivables: [{ customer: 'Kofi’s Chop Bar', owed: 280 }, { customer: 'Auntie Efe', owed: 250 }],
+      cash: 970,
+      momo: 400,
+      opening: 800,
+      sales: 2400,
+      receivables: [
+        { customer: 'Kofi’s Chop Bar', owed: 280 },
+        { customer: 'Auntie Efe', owed: 250 },
+      ],
     });
   });
 

@@ -74,7 +74,12 @@ export function LoginPage() {
             <Label htmlFor="password">Password</Label>
             <Input id="password" name="password" type="password" autoComplete="current-password" required disabled={status === 'loading'} />
           </div>
-          <Button type="submit" className="w-full" disabled={submitting || status === 'loading' || !online} aria-describedby={online ? undefined : 'sign-in-offline'}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={submitting || status === 'loading' || !online}
+            aria-describedby={online ? undefined : 'sign-in-offline'}
+          >
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>

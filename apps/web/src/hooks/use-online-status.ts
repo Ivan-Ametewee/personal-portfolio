@@ -11,5 +11,9 @@ function subscribe(onChange: () => void) {
 
 /** Whether the browser reports a network connection. "Online" does not guarantee the API is reachable. */
 export function useOnlineStatus(): boolean {
-  return useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+  return useSyncExternalStore(
+    subscribe,
+    () => navigator.onLine,
+    () => true,
+  );
 }

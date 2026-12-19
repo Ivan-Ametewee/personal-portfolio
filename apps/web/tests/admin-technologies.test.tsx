@@ -5,8 +5,16 @@ import { stubApi } from './helpers/fetch-stub';
 import { renderRoute } from './helpers/render-route';
 
 const tech = (o: object) => ({
-  id: 't-1', name: 'TypeScript', slug: 'typescript', category: 'PROGRAMMING_LANGUAGE', iconUrl: null, websiteUrl: null,
-  projectCount: 2, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z', ...o,
+  id: 't-1',
+  name: 'TypeScript',
+  slug: 'typescript',
+  category: 'PROGRAMMING_LANGUAGE',
+  iconUrl: null,
+  websiteUrl: null,
+  projectCount: 2,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...o,
 });
 const TECHS = [tech({}), tech({ id: 't-2', name: 'Grafana', slug: 'grafana', category: 'MONITORING', projectCount: 0 })];
 
@@ -79,7 +87,10 @@ describe('admin technology management', () => {
   });
 
   it('shows a server conflict on the name field', async () => {
-    stubBackend({ status: 409, body: { success: false, error: { code: 'CONFLICT', message: 'A technology with this name or slug already exists.', requestId: 'r' } } });
+    stubBackend({
+      status: 409,
+      body: { success: false, error: { code: 'CONFLICT', message: 'A technology with this name or slug already exists.', requestId: 'r' } },
+    });
     renderRoute('/admin/technologies', { session: fakeSession() });
     fireEvent.click(await screen.findByRole('button', { name: 'Add technology' }));
     type('Name', 'Docker');

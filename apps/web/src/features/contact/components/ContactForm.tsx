@@ -97,7 +97,13 @@ export function ContactForm() {
       </div>
       <FormField label="Subject" error={errors.subject?.message}>
         {(control) => (
-          <Input {...control} {...form.register('subject')} autoCapitalize="sentences" enterKeyHint="next" maxLength={CONTACT_MESSAGE_LIMITS.subject} />
+          <Input
+            {...control}
+            {...form.register('subject')}
+            autoCapitalize="sentences"
+            enterKeyHint="next"
+            maxLength={CONTACT_MESSAGE_LIMITS.subject}
+          />
         )}
       </FormField>
       <FormField label="Message" error={errors.message?.message} hint="Up to 5,000 characters.">
@@ -117,7 +123,13 @@ export function ContactForm() {
           You are offline. Reconnect to send your message. Nothing is saved or sent while you are offline.
         </p>
       )}
-      <Button type="submit" size="lg" disabled={submit.isPending || !online} aria-describedby={online ? undefined : 'contact-offline'} className="w-full sm:w-auto">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={submit.isPending || !online}
+        aria-describedby={online ? undefined : 'contact-offline'}
+        className="w-full sm:w-auto"
+      >
         {submit.isPending ? 'Sending…' : 'Send message'}
       </Button>
     </form>

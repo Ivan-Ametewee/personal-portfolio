@@ -70,7 +70,14 @@ export function TechnologyForm({ current, others, defaultValues, submitLabel, on
         </FormField>
         <FormField label="Category" error={errors.category?.message}>
           {(control) => (
-            <NativeSelect {...control} ref={category.ref} name={category.name} value={category.value} onChange={category.onChange} onBlur={category.onBlur}>
+            <NativeSelect
+              {...control}
+              ref={category.ref}
+              name={category.name}
+              value={category.value}
+              onChange={category.onChange}
+              onBlur={category.onBlur}
+            >
               {TECHNOLOGY_CATEGORIES.map((value) => (
                 <option key={value} value={value}>
                   {TECHNOLOGY_CATEGORY_LABELS[value]}

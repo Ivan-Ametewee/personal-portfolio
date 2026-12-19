@@ -14,12 +14,17 @@ const schema = z
   .object({
     type: z.enum(TYPES as [TxType, ...TxType[]]),
     account: z.enum(['cash', 'momo']),
-    amount: z.string().trim().regex(/^\d+(\.\d{1,2})?$/, 'Enter an amount such as 150 or 75.50.').refine((v) => Number(v) > 0 && Number(v) <= 100_000, 'Enter an amount between 0.01 and 100,000.'),
+    amount: z
+      .string()
+      .trim()
+      .regex(/^\d+(\.\d{1,2})?$/, 'Enter an amount such as 150 or 75.50.')
+      .refine((v) => Number(v) > 0 && Number(v) <= 100_000, 'Enter an amount between 0.01 and 100,000.'),
     description: z.string().trim().min(3, 'Describe the transaction in at least 3 characters.').max(80, 'Keep the description under 80 characters.'),
     customer: z.string().trim().max(60, 'Keep the customer name under 60 characters.'),
   })
   .superRefine((v, ctx) => {
-    if (needsCustomer(v.type) && !v.customer) ctx.addIssue({ code: 'custom', path: ['customer'], message: 'Name the customer for credit and repayments.' });
+    if (needsCustomer(v.type) && !v.customer)
+      ctx.addIssue({ code: 'custom', path: ['customer'], message: 'Name the customer for credit and repayments.' });
   });
 
 type Values = z.input<typeof schema>;
@@ -59,7 +64,15 @@ export function RecordTransactionForm({ onRecord }: { onRecord: (tx: Omit<Transa
         </FormField>
         <FormField label="Paid through" error={errors.account?.message} hint={isCredit ? 'No money changes hands on a credit sale.' : undefined}>
           {(control) => (
-            <NativeSelect {...control} ref={account.ref} name={account.name} value={account.value} onChange={account.onChange} onBlur={account.onBlur} disabled={isCredit}>
+            <NativeSelect
+              {...control}
+              ref={account.ref}
+              name={account.name}
+              value={account.value}
+              onChange={account.onChange}
+              onBlur={account.onBlur}
+              disabled={isCredit}
+            >
               {(Object.keys(ACCOUNT_LABELS) as Account[]).map((a) => (
                 <option key={a} value={a}>
                   {ACCOUNT_LABELS[a]}

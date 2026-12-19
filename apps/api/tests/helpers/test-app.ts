@@ -23,6 +23,8 @@ const configuredDefaults: Partial<AppServices> = {
 
 /** Builds the app with fake services; services not supplied throw when used. */
 export function createTestApp(services: Partial<AppServices> = {}, config: Partial<AppConfig> = {}) {
-  const all = new Proxy(services, { get: (target, key: string) => target[key as keyof AppServices] ?? configuredDefaults[key as keyof AppServices] ?? unavailable });
+  const all = new Proxy(services, {
+    get: (target, key: string) => target[key as keyof AppServices] ?? configuredDefaults[key as keyof AppServices] ?? unavailable,
+  });
   return createApp({ NODE_ENV: 'test', FRONTEND_URL: 'http://localhost:5173', ...config }, all as AppServices);
 }

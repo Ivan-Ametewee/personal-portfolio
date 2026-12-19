@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { ProficiencyLevel } from '@/features/skills/skills.types';
 
-export const PROFICIENCY_LEVELS = ['LEARNING', 'WORKING_KNOWLEDGE', 'PROJECT_EXPERIENCE', 'HANDS_ON_EXPERIENCE'] as const satisfies readonly ProficiencyLevel[];
+export const PROFICIENCY_LEVELS = [
+  'LEARNING',
+  'WORKING_KNOWLEDGE',
+  'PROJECT_EXPERIENCE',
+  'HANDS_ON_EXPERIENCE',
+] as const satisfies readonly ProficiencyLevel[];
 
 /** GET /admin/skills item (published and hidden skills, grouped order). */
 export type AdminSkill = {
