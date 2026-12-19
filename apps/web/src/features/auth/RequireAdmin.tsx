@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router';
-import { Button } from '@/components/ui/button';
+import { ErrorState } from '@/components/shared/ErrorState';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { apiClient } from '@/lib/api/api-client';
 import { ApiError } from '@/lib/api/api-error';
 import { endpoints } from '@/lib/api/endpoints';
@@ -37,7 +38,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   if (status === 'loading' || me.isPending || rejection) {
     return (
       <StatusScreen>
-        <p role="status">Checking your access…</p>
+        <LoadingState label="Checking your access…" />
       </StatusScreen>
     );
   }
@@ -45,10 +46,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   if (me.isError) {
     return (
       <StatusScreen>
-        <p role="alert">We could not verify your access right now.</p>
-        <Button variant="outline" onClick={() => void me.refetch()}>
-          Try again
-        </Button>
+        <ErrorState title="We could not verify your access right now." error={me.error} onRetry={() => void me.refetch()} />
       </StatusScreen>
     );
   }
