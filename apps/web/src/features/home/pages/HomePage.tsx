@@ -1,3 +1,4 @@
+import { ContactCallToAction } from '../components/ContactCallToAction';
 import { ExperiencePreviewSection } from '../components/ExperiencePreviewSection';
 import { FeaturedProjectsSection } from '../components/FeaturedProjectsSection';
 import { HeroSection } from '../components/HeroSection';
@@ -9,6 +10,7 @@ export function HomePage() {
       <HeroSection />
       <FeaturedProjectsSection />
       <ExperiencePreviewSection />
+      <ContactCallToAction />
     </div>
   );
 }
