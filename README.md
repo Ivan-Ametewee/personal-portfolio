@@ -39,3 +39,11 @@ Run `pnpm --filter @portfolio/api storage:setup` once per Supabase project. It c
 - **Limits enforced by Supabase** (and again by the API): JPEG, PNG and WebP images, plus PDF for approved documents such as the CV, up to `MEDIA_MAX_UPLOAD_BYTES`.
 
 See [`docs/`](docs/) for the architecture, API specification, database schema and implementation plan.
+
+## Local web setup
+
+```bash
+pnpm --filter @portfolio/web dev   # http://localhost:5173
+```
+
+UI primitives come from [shadcn/ui](https://ui.shadcn.com) (configured in `apps/web/components.json`). Add a component from `apps/web` with `pnpm dlx shadcn@4.24.1 add <name>`; files land in `src/components/ui` and are committed like any other source. Class merging uses the `cn` package, as the current shadcn registry expects.
