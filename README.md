@@ -47,3 +47,5 @@ pnpm --filter @portfolio/web dev   # http://localhost:5173
 ```
 
 UI primitives come from [shadcn/ui](https://ui.shadcn.com) (configured in `apps/web/components.json`). Add a component from `apps/web` with `pnpm dlx shadcn@4.24.1 add <name>`; files land in `src/components/ui` and are committed like any other source. Class merging uses the `cn` package, as the current shadcn registry expects.
+
+Server state uses TanStack Query (`apps/web/src/app/query-client.ts`): data stays fresh for 60 s and is dropped 5 minutes after it is last used; failed queries retry twice unless the API returned a 4xx; mutations never retry. After a successful write, invalidate the affected query keys.
