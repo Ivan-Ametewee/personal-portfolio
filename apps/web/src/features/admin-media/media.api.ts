@@ -30,3 +30,20 @@ export function useDeleteMedia() {
       ]),
   });
 }
+
+export type UploadInput = { file: File; altText: string; caption: string; projectId: string };
+
+export function useUploadMedia() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ file, altText, caption, projectId }: UploadInput) => {
+      const form = new FormData();
+      form.append('file', file);
+      if (altText.trim()) form.append('altText', altText.trim());
+      if (caption.trim()) form.append('caption', caption.trim());
+      if (projectId) form.append('projectId', projectId);
+      return apiClient.post<MediaAsset>(endpoints.admin.media.list, form);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.media }),
+  });
+}

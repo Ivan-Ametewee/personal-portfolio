@@ -5,6 +5,7 @@ import { ErrorState, describeError } from '@/components/shared/ErrorState';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { Button } from '@/components/ui/button';
 import { MediaCard } from '../components/MediaCard';
+import { UploadMediaForm } from '../components/UploadMediaForm';
 import { useDeleteMedia, useMediaLibrary } from '../media.api';
 
 export function MediaLibraryPage() {
@@ -15,6 +16,10 @@ export function MediaLibraryPage() {
   return (
     <div className="max-w-6xl">
       <h1 className="text-3xl font-semibold">Media</h1>
+
+      <div className="mt-6">
+        <UploadMediaForm onUploaded={(fileName) => setNotice(`Uploaded “${fileName}”.`)} />
+      </div>
 
       {notice && (
         <p role="status" className="mt-6 rounded-md border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground">
