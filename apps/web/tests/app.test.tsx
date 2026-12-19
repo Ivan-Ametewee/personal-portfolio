@@ -6,7 +6,7 @@ import { App } from '../src/app/App';
 describe('App', () => {
   it('renders', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeTruthy();
   });
 
   it('resolves workspace packages', () => {
