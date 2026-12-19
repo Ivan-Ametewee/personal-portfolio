@@ -71,3 +71,17 @@ export function useUpdateProject(id: string) {
     },
   });
 }
+
+export type ProjectAction = 'publish' | 'unpublish' | 'archive';
+
+/** POST /admin/projects/:id/{publish,unpublish,archive}; the response is the updated project. */
+export function useProjectAction(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: ProjectAction) => apiClient.post<AdminProject>(endpoints.admin.projects[action](id)),
+    onSuccess: async (project) => {
+      queryClient.setQueryData(queryKeys.admin.projects.detail(id), project);
+      await invalidateProjectQueries(queryClient);
+    },
+  });
+}

@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api/api-error';
 import { useAdminProject, useUpdateProject } from '../admin-projects.api';
 import type { AdminProject } from '../admin-projects.types';
 import { ProjectForm } from '../components/ProjectForm';
+import { PublicationControls } from '../components/PublicationControls';
 import { toProjectFormValues } from '../project-form.schema';
 import type { ProjectsPageNotice } from './CreateProjectPage';
 
@@ -45,6 +46,11 @@ export function EditProjectPage() {
           <span className="font-medium text-foreground">{project.data.title}</span>
           <ProjectStatusBadge status={project.data.status} />
           <span>{project.data.published ? 'Published' : 'Draft'}</span>
+        </div>
+      )}
+      {project.data && (
+        <div className="mt-6 max-w-3xl">
+          <PublicationControls project={project.data} />
         </div>
       )}
       <div className="mt-8">
